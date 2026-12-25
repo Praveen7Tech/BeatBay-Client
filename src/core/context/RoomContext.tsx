@@ -3,13 +3,13 @@ import React, {
   useCallback,
   useContext,
   useEffect,
-  useRef,
+  useLayoutEffect,
   useState
 } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch, useSelector, useStore } from "react-redux";
 import { RootState } from "../store/store";
 import { socket } from "../config/socket";
-import { setCurrentSong } from "@/features/user/slice/privateRoomSlice";
+import { setCurrentSong, type SongData } from "@/features/user/slice/privateRoomSlice";
 
 interface RoomPlayerContextType {
   isPlaying: boolean;
@@ -19,9 +19,8 @@ interface RoomPlayerContextType {
   seek: (time: number) => void;
   skipNext: () => void;
   skipPrev: () => void;
-  audioRef: React.RefObject<HTMLAudioElement>;
+  syncPlayback: () => void;
   userSync: boolean;
-  setUserSync: React.Dispatch<React.SetStateAction<boolean>>
   volume: number;
   setVolume: (v: number) => void;
 }
@@ -29,14 +28,19 @@ interface RoomPlayerContextType {
 const RoomPlayerContext = createContext<RoomPlayerContextType | null>(null);
 
 export const RoomPlayerProvider = ({ children }: { children: React.ReactNode }) => {
-  const audioRef = useRef<HTMLAudioElement>(new Audio());
+  const [audio] = useState(() => new Audio());
+  const store = useStore<RootState>();
 
   const dispatch = useDispatch();
   const room = useSelector((s: RootState) => s.privateRoom);
   const user = useSelector((s: RootState) => s.auth.user);
 
   const songData = room.songData;
-  const isHost = room.hostId === user?.id;
+  const isHost = room.isActive && room.hostId === user?.id;
+  const inCurrentRoom = useCallback(() => {
+    const current = store.getState().privateRoom;
+    return current.isActive && !!current.roomId && current.roomId === room.roomId;
+  }, [store, room.roomId]);
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -44,92 +48,85 @@ export const RoomPlayerProvider = ({ children }: { children: React.ReactNode }) 
   const [userSync, setUserSync] = useState(false)
   const [volume, setVolumeState] = useState(50);
 
-  /* =========================================
-   RESTORE / JOIN / REFRESH PLAYBACK SYNC
-    ========================================= */
-    useEffect(() => {
-      if (!songData?.audioUrl) return;
-
-      const audio = audioRef.current;
-
-      // set audio source
-      if (audio.src !== songData.audioUrl) {
-        audio.src = songData.audioUrl;
-        audio.load();
-      }
-
-      // sync time
-      const latency = (Date.now() - songData.updatedAt) / 1000;
-      console.log("latency", latency)
-      const adjustedTime = songData.timestamp + latency;
-
-      // Sync Time if drift > 2s
-      if (Math.abs(audio.currentTime - adjustedTime) > 2) {
-          audio.currentTime = adjustedTime;
-      }
-
-      // 🔑 enforce play state
-      if (songData.isPlaying) {
-        audio
-        .play()
-        .then(() => {
-          console.log("play success", {
-            paused: audio.paused,
-            currentTime: audio.currentTime
-          });
-          setIsPlaying(true);
-          setUserSync(false)
-        })
-        .catch((err) => {
-          console.error("play failed", err);
-          if(err.name == "NotAllowedError"){
-            console.log("user syncing")
-            setUserSync(true)
-          }
-        });
-      } else {
-        audio.pause();
-        setIsPlaying(false);
-      }
-
-    }, [songData?.id]);
-
-
-  /* ----------------------------------------
-     APPLY AUTHORITATIVE ACTIONS (HOST → ALL)
-  ---------------------------------------- */
-  useEffect(() => {
-    const audio = audioRef.current;
-
-    socket.on("player_action", (songData) => {
-      dispatch(setCurrentSong(songData));
-
-      if (audio.src !== songData.audioUrl) {
-        audio.src = songData.audioUrl;
-        audio.load();
-      }
-
-      audio.currentTime = songData.timestamp || 0;
-
-      if (songData.isPlaying) {
-        audio.play().catch(() => {});
-        setIsPlaying(true);
-      } else {
-        audio.pause();
-        setIsPlaying(false);
-      }
-    });
-
-    return () => {
-      socket.off("player_action");
+  // Clear the old source synchronously on leave, removal or room change.
+  useLayoutEffect(() => {
+    const reset = () => {
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+      setIsPlaying(false);
+      setCurrentTime(0);
+      setDuration(0);
+      setUserSync(false);
     };
-  }, [dispatch]);
+    let previous = store.getState().privateRoom;
+    const unsubscribe = store.subscribe(() => {
+      const current = store.getState().privateRoom;
+      if (previous.isActive && (!current.isActive || previous.roomId !== current.roomId)) reset();
+      previous = current;
+    });
+    return () => {
+      unsubscribe();
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+    };
+  }, [audio, store]);
+
+  // A delayed socket event must never start a player outside its room.
+  useEffect(() => {
+    const onPlayerAction = (song: SongData & { roomId?: string }) => {
+      const current = store.getState().privateRoom;
+      if (!current.isActive || !current.roomId || !song?.audioUrl) return;
+      if (song.roomId && song.roomId !== current.roomId) return;
+      dispatch(setCurrentSong(song));
+    };
+    socket.on("player_action", onPlayerAction);
+    return () => { socket.off("player_action", onPlayerAction); };
+  }, [dispatch, store]);
+
+  const syncPlayback = useCallback(() => {
+    const isCurrent = () => inCurrentRoom() && store.getState().privateRoom.songData === songData;
+    if (!isCurrent()) return;
+    if (!songData?.audioUrl) {
+      audio.pause();
+      setIsPlaying(false);
+      setUserSync(false);
+      return;
+    }
+    if (audio.getAttribute("src") !== songData.audioUrl) {
+      audio.src = songData.audioUrl;
+      audio.load();
+    }
+    const elapsed = songData.isPlaying && songData.updatedAt
+      ? Math.max(0, (Date.now() - songData.updatedAt) / 1000)
+      : 0;
+    audio.currentTime = (songData.timestamp || 0) + elapsed;
+    if (!songData.isPlaying) {
+      audio.pause();
+      setIsPlaying(false);
+      setUserSync(false);
+      return;
+    }
+    audio.play().then(() => {
+      if (!isCurrent() || audio.paused) return;
+      setIsPlaying(true);
+      setUserSync(false);
+    }).catch((error) => {
+      if (!isCurrent() || error.name === "AbortError") return;
+      setIsPlaying(false);
+      setUserSync(error.name === "NotAllowedError");
+    });
+  }, [audio, inCurrentRoom, songData, store]);
+
+  useEffect(() => {
+    if (room.isActive) syncPlayback();
+  }, [room.isActive, syncPlayback]);
 
   /* ----------------------------------------
      AUDIO EVENTS
   ---------------------------------------- */
   useEffect(() => {
-    const audio = audioRef.current;
 
     const onTimeUpdate = () => setCurrentTime(audio.currentTime);
     const onLoadedMetadata = () => setDuration(audio.duration || 0);
@@ -147,14 +144,13 @@ export const RoomPlayerProvider = ({ children }: { children: React.ReactNode }) 
       audio.removeEventListener("loadedmetadata", onLoadedMetadata);
       audio.removeEventListener("ended", onEnded);
     };
-  }, [isHost, songData]);
+  }, [audio, isHost, songData, room.queue, inCurrentRoom]);
 
     /* ----------------------------------------
      STOP PLAYBACH WHEN HOST GOT REFRESH/DISCONNECTED
   ---------------------------------------- */
     useEffect(() => {
       const handleHostPause = () => {
-        const audio = audioRef.current;
         audio.pause();
         setIsPlaying(false);
       };
@@ -164,32 +160,13 @@ export const RoomPlayerProvider = ({ children }: { children: React.ReactNode }) 
       return () => {
         socket.off("host_playback_pause", handleHostPause);
       };
-    }, []);
-
-  // FORCE STOP WHEN EXIT / REMOVE FROM ROOM AND ROOM NOT ACTIVE
-  useEffect(()=>{
-    if(!room.isActive){
-      stopAndResetAudio()
-    }
-  },[room.isActive])
-
-  const stopAndResetAudio = ()=>{
-    const audio = audioRef.current;
-
-    audio.pause()
-    audio.src = ""
-    audio.load()
-
-    setIsPlaying(false)
-    setCurrentTime(0)
-    setDuration(0)
-  }
+    }, [audio]);
 
   /* ----------------------------------------
      CONTROLS (HOST ONLY)
   ---------------------------------------- */
   const handlePlayPause = () => {
-      if (!isHost) return;
+      if (!inCurrentRoom() || !isHost) return;
 
       /* START FIRST SONG */
       if (!songData) {
@@ -213,7 +190,8 @@ export const RoomPlayerProvider = ({ children }: { children: React.ReactNode }) 
       /* TOGGLE PLAY / PAUSE */
       const nextState = !isPlaying;
 
-      nextState ? audioRef.current.play(): audioRef.current.pause();
+      if (nextState) void audio.play().catch(() => {});
+      else audio.pause();
 
       setIsPlaying(nextState);
 
@@ -222,7 +200,7 @@ export const RoomPlayerProvider = ({ children }: { children: React.ReactNode }) 
         songData: {
           ...songData,
           isPlaying: nextState,
-          timestamp: audioRef.current.currentTime,
+          timestamp: audio.currentTime,
           updatedAt: Date.now()
         }
       });
@@ -231,9 +209,9 @@ export const RoomPlayerProvider = ({ children }: { children: React.ReactNode }) 
 
   // SEEK HOST ACTION 
   const seek = (time: number) => {
-    if (!isHost || !songData) return;
+    if (!inCurrentRoom() || !isHost || !songData) return;
 
-    audioRef.current.currentTime = time;
+    audio.currentTime = time;
     setCurrentTime(time);
 
     socket.emit("player_action", {
@@ -248,7 +226,7 @@ export const RoomPlayerProvider = ({ children }: { children: React.ReactNode }) 
 
   // SKIP FORWARD / BACKWARD
   const skip = (dir: "next" | "prev") => {
-    if (!isHost || !songData || room.queue.length === 0) return;
+    if (!inCurrentRoom() || !isHost || !songData || room.queue.length === 0) return;
 
     const index = room.queue.findIndex(s => s.id === songData.id);
     if (index === -1) return;
@@ -275,9 +253,9 @@ export const RoomPlayerProvider = ({ children }: { children: React.ReactNode }) 
   const handleSetVolume = useCallback(
       (v: number) => {
         setVolumeState(v);
-        audioRef.current.volume = v/100
+        audio.volume = v/100
       },
-      [audioRef.current],
+      [audio],
   );
 
 
@@ -291,9 +269,8 @@ export const RoomPlayerProvider = ({ children }: { children: React.ReactNode }) 
         seek,
         skipNext: () => skip("next"),
         skipPrev: () => skip("prev"),
-        audioRef,
+        syncPlayback,
         userSync,
-        setUserSync,
         volume,
         setVolume: handleSetVolume
       }}

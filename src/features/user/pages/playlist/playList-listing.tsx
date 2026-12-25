@@ -61,8 +61,8 @@ const Playlists = () => {
 
   /* ---------------- UI ---------------- */
   return (
-    <div className="min-h-screen p-6 flex flex-col">
-      <div className="max-w-7xl mx-auto grow">
+    <div className="min-h-full p-6 flex flex-col">
+      <div className="max-w-7xl mx-auto w-full grow flex flex-col">
         <h1 className="text-white text-3xl font-bold mx-6 my-10">
          Playlists
         </h1>
@@ -81,13 +81,11 @@ const Playlists = () => {
             <p className="text-gray-400 p-6">No playlists created.</p>
           )}
         </div>
-        <div className="mt-auto py-10">
-          <Pagination
-            currentPage={page}
-            totalPages={totalPages || 1}
-            onPageChange={handlePageChange}
-          />
-        </div>
+        <Pagination
+          currentPage={page}
+          totalPages={totalPages || 1}
+          onPageChange={handlePageChange}
+        />
       </div>
         
     </div>

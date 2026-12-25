@@ -1,9 +1,10 @@
-import {createContext,useCallback,useContext,useEffect,useRef,useState,} from "react";
+import {createContext,useCallback,useContext,useEffect,useLayoutEffect,useRef,useState,} from "react";
 import { useAudioEngine } from "../hooks/song/useAudioEngine";
 import { SongDetails } from "@/features/user/utils/api.types";
 import { userApi } from "@/features/user/services/userApi";
 import { getPlaybackState, savePlayBackState } from "../service/playerStorageService";
-import { useSelector } from "react-redux";
+import { useStore } from "react-redux";
+import { notifyPlaybackLocked } from "../utils/playbackLock";
 import { RootState } from "../store/store";
 
 interface MusicPlayerContextType {
@@ -35,7 +36,31 @@ export const AudioPlayerProviderNew = ({ children,}: { children: React.ReactNode
   const [volume, setVolumeState] = useState(50);
   const [isRepeating, setIsRepeating] = useState(false);
   const [currentContextId, setCurrentContextId] = useState<string | null>(null)
-  const room = useSelector((state: RootState)=> state.privateRoom)
+  const store = useStore<RootState>();
+  const roomActive = useCallback(() => store.getState().privateRoom.isActive, [store]);
+  const blocked = useCallback(() => {
+    if (!roomActive()) return false;
+    notifyPlaybackLocked();
+    return true;
+  }, [roomActive]);
+  const hydrationCancelled = useRef(false);
+
+  // Pause on the Redux transition, before any room audio can start.
+  useLayoutEffect(() => {
+    const pauseForRoom = () => {
+      if (!roomActive()) return;
+      hydrationCancelled.current = true;
+      if (!engine.audio.paused) engine.audio.pause();
+    };
+    pauseForRoom();
+    const unsubscribe = store.subscribe(pauseForRoom);
+    engine.audio.addEventListener("play", pauseForRoom);
+    return () => {
+      unsubscribe();
+      engine.audio.removeEventListener("play", pauseForRoom);
+      engine.audio.pause();
+    };
+  }, [engine.audio, roomActive, store]);
 
   const playTimerRef = useRef<{ songId: string; startTime: number }>({
     songId: "",
@@ -47,11 +72,13 @@ export const AudioPlayerProviderNew = ({ children,}: { children: React.ReactNode
   // SONG HYDRATION TO GET LAST ACTIVE SONG STATE
   useEffect(() => {
     const session = getPlaybackState();
-    if (!session) return;
+    if (!session || roomActive()) return;
+    let disposed = false;
 
     const hydratePlayer = async () => {
       try {
         const response = await userApi.SongDetailHydration(session.songId);
+        if (disposed || hydrationCancelled.current || roomActive()) return;
         const newQueue = [response.song, ...response.recommendations.filter((s)=> s.id !== response.song.id)];
 
         setPlaylist(newQueue);
@@ -67,14 +94,8 @@ export const AudioPlayerProviderNew = ({ children,}: { children: React.ReactNode
     };
 
     hydratePlayer();
-  }, []);
-
-  // PAUSE THE MAIN SONG CONTEX PLAYING WHEN ROOM IS ACTIVE
-  useEffect(()=>{
-    if(room.isActive && engine.isPlaying){
-      engine.audio.pause()
-    }
-  },[room.isActive])
+    return () => { disposed = true; };
+  }, [roomActive]);
 
   // UPDATE LOCAL STORAGE TO TRACK LASP PLAYED SONG AND TIME
   useEffect(()=>{
@@ -114,32 +135,25 @@ export const AudioPlayerProviderNew = ({ children,}: { children: React.ReactNode
   //  AUTO-ADVANCE (Only if not repeating)
   useEffect(() => {
     const handleEnded = () => {
-      if (!isRepeating) skipForward();
+      if (!isRepeating && !roomActive()) skipForward();
     };
     engine.audio.addEventListener("ended", handleEnded);
     return () => engine.audio.removeEventListener("ended", handleEnded);
   }, [currentIndex, playlist, isRepeating]);
 
-  // SKIP TO NEXT SONG
-  const skipForward = useCallback(() => {
-    setCurrentIndex((prevIndex) => {
-      const nextIndex = (prevIndex + 1) % playlist.length;
-      engine.loadAndPlay(playlist[nextIndex].audioUrl, 0);
-      return nextIndex;
-    });
-  }, [playlist, engine]);
+  const skip = useCallback((direction: number) => {
+    if (blocked() || !playlist.length) return;
+    const nextIndex = (currentIndex + direction + playlist.length) % playlist.length;
+    setCurrentIndex(nextIndex);
+    void engine.loadAndPlay(playlist[nextIndex].audioUrl, 0);
+  }, [blocked, currentIndex, playlist, engine.loadAndPlay]);
 
-  // SKIP TO PREVIOUS SONG
-  const skipBackward = useCallback(() => {
-    setCurrentIndex((prevIndex) => {
-      const prev =(prevIndex - 1 + playlist.length) % playlist.length;
-      engine.loadAndPlay(playlist[prev].audioUrl, 0);
-      return prev;
-    });
-  }, [playlist, engine]);
+  const skipForward = useCallback(() => skip(1), [skip]);
+  const skipBackward = useCallback(() => skip(-1), [skip]);
 
-  // TOGGLE REPEAT SONG
-  const toggleRepeat = useCallback(() => setIsRepeating((p) => !p), []);
+  const toggleRepeat = useCallback(() => {
+    if (!blocked()) setIsRepeating((p) => !p);
+  }, [blocked]);
 
   // HANDLE SET VOLUME
   const handleSetVolume = useCallback(
@@ -162,10 +176,12 @@ export const AudioPlayerProviderNew = ({ children,}: { children: React.ReactNode
 
   // START PLAYBACK
   const startPlayBack = async(songs:SongDetails[], contextId: string, idx=0)=>{
+    if (blocked() || !songs[idx]) return;
+    hydrationCancelled.current = true;
     setPlaylist(songs)
     setCurrentIndex(idx)
     setCurrentContextId(contextId)
-    await engine.loadAndPlay(songs[0].audioUrl,0)
+    await engine.loadAndPlay(songs[idx].audioUrl,0)
   }
 
   return (
@@ -176,8 +192,8 @@ export const AudioPlayerProviderNew = ({ children,}: { children: React.ReactNode
         currentTime: engine.currentTime,
         duration: engine.duration,
         volume,
-        playPause: engine.toggle,
-        seekTime: engine.seek,
+        playPause: () => { if (!blocked() && currentSong) engine.toggle(); },
+        seekTime: (time) => { if (!blocked()) engine.seek(time); },
         setVolume: handleSetVolume,
         skipForward,
         skipBackward,

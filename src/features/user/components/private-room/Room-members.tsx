@@ -23,19 +23,19 @@ const RoomMembers = ({ removeUser }: RoomMemberProps) => {
   const isAdmin = currentUserId === hostId;
 
   return (
-    <div className="bg-linear-to-br from-[#080101] to-[#c22020] overflow-hidden">
+    <div className="min-w-0 overflow-hidden rounded-2xl border border-[#282828] bg-[#181818]">
       
       {/* Header */}
-      <div className="flex items-center gap-2 px-5 py-4 border-b border-white/5 text-sm font-semibold tracking-wide">
+      <div className="flex h-[65px] items-center gap-2 px-4 border-b border-white/5 font-bold">
         <Users size={18} className="text-[#1DB954]" />
-        Room Members
-        <span className="ml-auto text-xs text-white/40">
+        In the room
+        <span className="text-xs font-medium text-zinc-400">
           {members.length}
         </span>
       </div>
 
       {/* Members */}
-      <div className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
+      <div className="max-h-96 overflow-y-auto p-2 [scrollbar-width:thin]">
         {members.length === 0 ? (
           /* Empty State */
           <div className="col-span-full flex flex-col items-center justify-center py-10 text-center text-white/50">
@@ -49,13 +49,12 @@ const RoomMembers = ({ removeUser }: RoomMemberProps) => {
           members.map(member => (
             <div
               key={member.id}
-              className="group flex items-center gap-3 bg-[#202020] p-3 rounded-xl
-                         hover:bg-[#2f2f2f] transition-colors border border-transparent
-                         hover:border-white/10"
+              className="group flex items-center gap-3 rounded-lg p-2 transition-colors hover:bg-[#282828]"
             >
               {/* Avatar */}
               {member.image ? (
                 <img
+                  alt=""
                   src={member.image}
                   className="w-11 h-11 rounded-full object-cover shrink-0"
                 />
@@ -95,8 +94,9 @@ const RoomMembers = ({ removeUser }: RoomMemberProps) => {
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <button
+                      aria-label={`Remove ${member.name} from room`}
                       onClick={() => removeUser(member.id)}
-                      className="opacity-0 group-hover:opacity-100
+                      className="cursor-pointer opacity-60 group-hover:opacity-100 focus-visible:opacity-100
                                  p-1.5 rounded-full
                                  hover:bg-red-500/20 transition"
                     >

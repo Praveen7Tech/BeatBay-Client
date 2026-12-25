@@ -27,31 +27,36 @@ const PrivateRoomPage = () => {
   if (!room.isActive) return <EmptyRoom/>
 
   return (
-    <div className="min-h-screen text-white">
-      <RoomHeader leaveRoom={leaveRoom}/>
+    <div className="@container min-h-full bg-[#0f0f0f] text-white">
+      <RoomHeader leaveRoom={leaveRoom} />
       <TooltipProvider>
-      <div className="p-4 max-w-7xl mx-auto space-y-4">
-        <div className="grid lg:grid-cols-2 gap-4">
+        <div className="mx-auto max-w-6xl space-y-5 px-4 pb-6 @lg:px-6">
           <NowPlaying />
-          <SongQueue queue={room.queue} onAddSong={() => setIsSearchOpen(true)} onRemoveSong={reoveSongFromRoom}/>
+          <div className="grid items-start gap-5 @3xl:grid-cols-[minmax(0,1.45fr)_minmax(15rem,1fr)]">
+            <SongQueue
+              queue={room.queue}
+              onAddSong={() => setIsSearchOpen(true)}
+              onRemoveSong={reoveSongFromRoom}
+            >
+              <PlaylistSearchSection
+                heading="Add to queue"
+                songs={searchSongs!}
+                isOpen={isSearchOpen}
+                onClose={() => {
+                  setIsSearchOpen(false);
+                  setSearchQuery("");
+                }}
+                onSearch={setSearchQuery}
+                addSong={(songId) => {
+                  const selectedSong = searchSongs?.find((s )=> s.id === songId);
+                  if (selectedSong) addSongToRoom(selectedSong);
+                }}
+                isSearching={isFetching}
+              />
+            </SongQueue>
+            <RoomMembers removeUser={removeGuestFromRoom} />
+          </div>
         </div>
-         {/* 🔍 REUSED SEARCH COMPONENT */}
-        <PlaylistSearchSection
-          songs={searchSongs! }
-          isOpen={isSearchOpen}
-          onClose={() => {
-            setIsSearchOpen(false);
-            setSearchQuery("");
-          }}
-          onSearch={setSearchQuery}
-          addSong={(songId) => {
-          const selectedSong = searchSongs?.find((s )=> s.id === songId);
-            if (selectedSong) addSongToRoom(selectedSong);
-          }}
-          isSearching={isFetching}
-        />
-        <RoomMembers removeUser={removeGuestFromRoom}/>
-      </div>
       </TooltipProvider>
     </div>
   );

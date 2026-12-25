@@ -11,7 +11,7 @@ export function FollowersSection() {
 
   return (
     <UserListSection
-      title="FOLLOWERS"
+      title="Followers"
       users={data?.docs ?? []}
       showAllLink="/connections/followers"
     />

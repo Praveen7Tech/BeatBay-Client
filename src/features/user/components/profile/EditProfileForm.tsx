@@ -22,13 +22,13 @@ export function EditProfileForm({ onCancel }: EditProfileProps) {
   }
 
   return (
-    <div className="max-w-4xl mx-auto p-8">
-      <h1 className="text-3xl font-bold text-gray-100 mb-8">Edit Profile</h1>
+    <div className="max-w-4xl mx-auto rounded-xl border border-[#2a2a2a] p-4 @lg:p-6">
+      <h1 className="text-2xl font-bold text-gray-100 mb-8">Edit Profile</h1>
 
       <form onSubmit={handleSubmit(handleEditProfile)}>
-        <div className="flex gap-12 mb-8">
+        <div className="flex flex-col gap-6 mb-8 @xl:flex-row">
           {/* Profile Picture Section */}
-          <div className="shrink-0">
+          <div className="shrink-0 self-center">
             <label className="block text-sm font-semibold text-gray-300 mb-4">Profile Picture</label>
 
             <div className="relative w-32 h-32 rounded-full border-4 border-[#0f0f0f] flex items-center justify-center overflow-hidden">
@@ -75,7 +75,7 @@ export function EditProfileForm({ onCancel }: EditProfileProps) {
           </div>
         </div>
 
-        <div className="flex gap-3 pt-8 border-t border-[#2a2a2a]">
+        <div className="flex flex-col @md:flex-row gap-3 pt-6 border-t border-[#2a2a2a]">
           <Button type="submit" theme="user" variant="primary" loading={loading}>
             Save Changes
           </Button>

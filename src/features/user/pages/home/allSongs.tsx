@@ -52,8 +52,8 @@ export default function ExplorePage() {
   if (isLoading && !isPlaceholderData) return <SpinnerCustom />
 
   return (
-    <div className="min-h-screen text-white p-6 md:p-8">
-      <div className="max-w-7xl mx-auto">
+    <div className="min-h-full text-white p-6 md:px-8 md:pt-8 flex flex-col">
+      <div className="max-w-7xl mx-auto w-full grow flex flex-col">
         <div className="flex flex-col gap-6 mb-8">
           <div className="flex items-center gap-4">
             <h1 className="text-3xl font-bold">{isSongs ? "All Songs" : "All Albums"}</h1>
@@ -109,13 +109,11 @@ export default function ExplorePage() {
         </div>
 
         {/* Server-Side Pagination */}
-        <div className="mt-auto py-8">
-            <Pagination 
-            currentPage={page} 
-            totalPages={data?.totalPages || 1} 
-            onPageChange={(newPage) => updateParams({ page: newPage })} 
-            />
-        </div>
+        <Pagination
+          currentPage={page}
+          totalPages={data?.totalPages || 1}
+          onPageChange={(newPage) => updateParams({ page: newPage })}
+        />
       </div>
     </div>
   )

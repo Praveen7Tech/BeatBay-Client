@@ -6,6 +6,7 @@ import { SearchSongResponse } from "../../utils/api.types";
 import { formatTime } from "@/core/utils/formatTime";
 
 interface PlaylistSearchSectionProps {
+  heading?: string;
   songs: SearchSongResponse[];
   isOpen: boolean;
   onClose: () => void;
@@ -16,6 +17,7 @@ interface PlaylistSearchSectionProps {
 }
 
 export const PlaylistSearchSection = ({
+  heading,
   songs,
   isOpen,
   onClose,
@@ -47,10 +49,10 @@ export const PlaylistSearchSection = ({
   };
 
   return (
-    <div className=" mb-6 p-8">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-white">
-          Let's find something for your playlist
+    <div className={heading ? "border-b border-white/10 p-4" : "mb-6 p-8"}>
+      <div className={heading ? "mb-2 flex items-center justify-between" : "flex items-center justify-between mb-6"}>
+        <h2 className={heading ? "text-sm font-semibold" : "text-2xl font-bold text-white"}>
+          {heading ?? "Let's find something for your playlist"}
         </h2>
         <button
           onClick={onClose}
@@ -83,7 +85,7 @@ export const PlaylistSearchSection = ({
       </div>
 
       {/* Search results section */}
-      <div className="space-y-2 min-h-25 flex flex-col">
+      <div className={heading ? "max-h-64 space-y-1 overflow-y-auto" : "space-y-2 min-h-25 flex flex-col"}>
         {isSearching ? (
           <div className="flex items-center justify-center h-10">
             <ThreeDots
@@ -120,7 +122,7 @@ export const PlaylistSearchSection = ({
                 <button
                   onClick={() => addSong(song.id)}
                   disabled={isAddingSong}
-                  className="px-6 py-1.5 rounded-full border border-[#535353] text-white text-sm font-medium hover:border-white hover:scale-105 transition-all opacity-0 group-hover:opacity-100 disabled:opacity-60"
+                  className={heading ? "rounded-full border border-[#535353] px-3 py-1 text-xs hover:border-white" : "px-6 py-1.5 rounded-full border border-[#535353] text-white text-sm font-medium hover:border-white hover:scale-105 transition-all opacity-0 group-hover:opacity-100 disabled:opacity-60"}
                 >
                   {isAddingSong ? "Adding..." : "Add"}
                 </button>

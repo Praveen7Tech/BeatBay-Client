@@ -19,24 +19,26 @@ const QuickLinks = () => {
 
   const bgGradient = hovered !== null
     ? `linear-gradient(180deg, ${links[hovered].color}40 0%, #0D0D0D 100%)`
-    : "linear-gradient(180deg, #7f1d1d80 0%, #0D0D0D 100%)";
+    : "linear-gradient(180deg, #214738 0%, #0D0D0D 100%)";
 
   return (
     <div
-      className="rounded-xl pt-10 p-6 transition-all duration-500 ease-in-out"
+      className="@container rounded-xl transition-all duration-500 ease-in-out"
       style={{ background: bgGradient }}
     >
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 @min-[21rem]:grid-cols-2 @2xl:grid-cols-4 gap-2 p-3 @lg:p-6">
         {links.map((link, i) => (
           <button
             key={link.title}
             onClick={() => navigate(link.path)}
             onMouseEnter={() => setHovered(i)}
             onMouseLeave={() => setHovered(null)}
-            className="flex items-center gap-3 bg-white/10 hover:bg-white/20 rounded-md px-4 py-3 transition-colors text-left h-14"
+            className="flex items-center gap-2 @lg:gap-3 bg-white/10 hover:bg-white/20 rounded-md overflow-hidden pr-2 transition-colors text-left h-11 @lg:h-14 cursor-pointer"
           >
-            <link.icon size={20} className="text-white shrink-0" />
-            <span className="text-white text-sm font-medium truncate">{link.title}</span>
+            <span className="grid h-full aspect-square shrink-0 place-items-center shadow-lg bg-linear-to-br from-white/15 to-black/45" style={{ backgroundColor: link.color }}>
+              <link.icon size={22} className="text-white" />
+            </span>
+            <span className="text-white text-xs @sm:text-sm font-bold truncate">{link.title}</span>
           </button>
         ))}
       </div>

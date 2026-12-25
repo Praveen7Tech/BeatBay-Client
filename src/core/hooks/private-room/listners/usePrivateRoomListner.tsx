@@ -26,12 +26,15 @@ export const usePrivateRoomListners = () => {
 
     const handleRoomMembersUpdated = (type: string,updatedRoom: PrivateRoomState,leftUserId?: string) => {
       
-      if (type === "left" && leftUserId === user.id) {
+      if ((type === "left" || type === "remove") && leftUserId === user.id) {
         dispatch(clearPrivateRoom());
-        dispatch(setBulkInvite({}));
+        if (type === "left") dispatch(setBulkInvite({}));
+        else navigate("/home");
         return;
       }
 
+      // Ignore broadcasts for a room this listener no longer belongs to.
+      if (updatedRoom?.hostId !== user.id && !updatedRoom?.members?.some(member => member.id === user.id)) return;
       dispatch(setPrivateRoom(updatedRoom));
 
       if (type === "join") {
@@ -44,14 +47,7 @@ export const usePrivateRoomListners = () => {
       }
 
       if ((type === "left" || type === "remove") && leftUserId) {
-        if (leftUserId === user.id) {
-          dispatch(clearPrivateRoom());
-          navigate("/home");
-        } else {
-          dispatch(
-            setInviteState({ friendId: leftUserId, state: "none" })
-          );
-        }
+        dispatch(setInviteState({ friendId: leftUserId, state: "none" }));
       }
     };
 

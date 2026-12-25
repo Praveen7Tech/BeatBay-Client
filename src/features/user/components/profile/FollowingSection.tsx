@@ -9,7 +9,7 @@ export function FollowingSection() {
 
   return (
     <UserListSection
-      title="FOLLOWING"
+      title="Following"
       users={data?.docs ?? []}
       showAllLink="/connections/following"
     />

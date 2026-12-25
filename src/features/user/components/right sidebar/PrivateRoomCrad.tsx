@@ -1,5 +1,6 @@
 
 import { Crown, User, X, Users, LogOut } from "lucide-react";
+import { Link } from "react-router-dom";
 import PrivateRoomsEmpty from "./privateRoom-empty";
 import { useRoomActions } from "@/core/hooks/private-room/actions/useRoomActions";
 
@@ -10,9 +11,10 @@ const PrivateRoomCrad = () => {
   if (!room.isActive) return <PrivateRoomsEmpty />;
 
   return (
-    <div className="bg-[#1a1a1a] rounded-xl p-4">
+    <Link to="/private-room" className="block shrink-0 border-b border-[#2a2a2a] bg-[#1a1a1a] px-4 py-3">
+      <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-spotify-secondary">Private room</h2>
       {/* Header */}
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex items-center justify-between mb-2">
         <div>
           <h3 className="text-white font-semibold text-sm">
             Chill Vibes
@@ -33,7 +35,7 @@ const PrivateRoomCrad = () => {
       </div>
 
       {/* Members */}
-      <div className="space-y-2">
+      <div className="max-h-[min(16vh,10rem)] overflow-y-auto [scrollbar-width:thin]">
         {members.map(member => (
           <div
             key={member.id}
@@ -77,7 +79,7 @@ const PrivateRoomCrad = () => {
           </div>
         ))}
       </div>
-    </div>
+    </Link>
   );
 };
 

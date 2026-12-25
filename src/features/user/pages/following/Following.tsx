@@ -78,8 +78,8 @@ const isError = isOtherUserExist
 
 
   return (
-    <div className="min-h-screen p-6 flex flex-col">
-      <div className="max-w-7xl mx-auto w-full grow">
+    <div className="min-h-full p-6 flex flex-col">
+      <div className="max-w-7xl mx-auto w-full grow flex flex-col">
         <h1 className="text-white text-3xl font-bold mx-8 my-10 capitalize">
           {type}
         </h1>
@@ -99,13 +99,11 @@ const isError = isOtherUserExist
             <p className="text-gray-500 p-8">No {type} found.</p>
           )} 
         </div>
-         <div className="mt-auto py-10">
-          <Pagination 
-            currentPage={page} 
-            totalPages={totalPages || 1} 
-            onPageChange={handlePageChange} 
-          />
-        </div>
+        <Pagination
+          currentPage={page}
+          totalPages={totalPages || 1}
+          onPageChange={handlePageChange}
+        />
       </div>
 
     </div>

@@ -13,11 +13,11 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
 //   if (totalPages <= 1) return null
 
   return (
-    <div className="flex items-center justify-center gap-2 mt-8">
+    <div className="mt-auto flex w-full items-center justify-center gap-2 pt-8">
       <Button variant="outline" size="icon" onClick={() => onPageChange(currentPage - 1)} disabled={currentPage === 1}>
         <ChevronLeft className="h-4 w-4" />
       </Button>
-      <div className="flex items-center gap-1">
+      <div className="flex min-w-0 flex-wrap items-center justify-center gap-1">
         {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
           <Button
             key={page}

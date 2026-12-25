@@ -23,35 +23,35 @@ const NowPlaying = () => {
     duration,
     seek,
     userSync,
-    setUserSync,
-    audioRef
+    syncPlayback
   } = useRoomContext();
 
   return (
-    <div className="bg-linear-to-br from-[#080101] to-[#c22020] rounded-2xl p-6 shadow-2xl flex flex-col gap-5 w-full mx-auto">
+    <div className="grid items-center gap-5 rounded-2xl border border-white/10 bg-linear-to-br from-[#1a4d2e] via-[#152c21] to-[#121212] p-5 @lg:grid-cols-[8rem_minmax(0,1fr)] @lg:gap-x-6 @2xl:grid-cols-[11rem_minmax(0,1fr)] @2xl:p-6">
       
       {/* Header */}
-      <div className="flex items-center gap-5 px-6">
-        <div className="w-32 h-32 shrink-0 rounded-lg overflow-hidden bg-zinc-900 flex items-center justify-center shadow-lg border border-white/5">
+      <div className="contents">
+        <div className="mx-auto grid aspect-square w-36 place-items-center overflow-hidden rounded-xl border border-white/10 bg-black/30 shadow-xl @lg:row-span-3 @lg:w-full">
           {songData?.image ? (
             <img src={songData.image} className="w-full h-full object-cover" alt={songData.title} />
           ) : (
-            <Music className="w-10 h-10 text-zinc-600" />
+            <Music className="size-12 text-[#00d084]" />
           )}
         </div>
 
-        <div className="flex flex-col min-w-0">
-          <h2 className="text-xl font-bold truncate text-white leading-tight">
+        <div className="min-w-0 text-center @lg:text-left">
+          <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[#00d084]">Now playing</p>
+          <h2 className="truncate text-xl font-bold tracking-tight text-white @2xl:text-2xl">
             {songData?.title || "No song playing"}
           </h2>
           <p className="text-zinc-300 text-sm font-medium mt-1 truncate">
-            {songData?.artist || "Unknown Artist"}
+            {songData?.artist || (songData ? "Unknown Artist" : "Add a song to the queue to get started")}
           </p>
         </div>
       </div>
 
       {/* Progress */}
-      <div className="flex flex-col gap-2 mt-5">
+      <div className="flex min-w-0 flex-col gap-2">
         <Tooltip>
           <TooltipTrigger asChild>
             <div className={isGuest ? "cursor-not-allowed" : ""}>
@@ -62,7 +62,7 @@ const NowPlaying = () => {
                 onValueChange={([value]) => {
                   if (!isGuest) seek(value);
                 }}
-                className="w-full max-w-md mx-auto"
+                className="w-full bg-transparent [&_[data-slot=slider-track]]:bg-white/20 [&_[data-slot=slider-range]]:bg-[#00d084] [&_[data-slot=slider-thumb]]:border-[#00d084] [&_[data-slot=slider-thumb]]:bg-[#00d084]"
               />
             </div>
           </TooltipTrigger>
@@ -74,7 +74,7 @@ const NowPlaying = () => {
           )}
         </Tooltip>
 
-        <div className="flex justify-between text-[10px] uppercase tracking-wider font-semibold text-white px-6">
+        <div className="flex justify-between text-xs tabular-nums text-zinc-300">
           <span>{formatTime(currentTime)}</span>
           <span>{formatTime(Number(duration))}</span>
         </div>
@@ -90,6 +90,7 @@ const NowPlaying = () => {
               }`}
             >
               <button
+                aria-label="Previous song"
                 onClick={isHost ? skipPrev : undefined}
                 className="transition-colors text-white/70 hover:text-white"
               >
@@ -97,8 +98,9 @@ const NowPlaying = () => {
               </button>
 
               <button
+                aria-label={isPlaying ? "Pause" : "Play"}
                 onClick={isHost ? handlePlayPause : undefined}
-                className="w-14 h-14 rounded-full bg-[#0dee5c] hover:scale-105 transition-transform flex items-center justify-center shadow-lg shadow-[#0dee5c]/20"
+                className="size-12 rounded-full bg-[#00d084] hover:scale-105 transition-transform flex items-center justify-center shadow-lg shadow-black/20"
               >
                 {isPlaying ? (
                   <Pause className="text-black fill-black" size={24} />
@@ -108,6 +110,7 @@ const NowPlaying = () => {
               </button>
 
               <button
+                aria-label="Next song"
                 onClick={isHost ? skipNext : undefined}
                 className="transition-colors text-white/70 hover:text-white"
               >
@@ -126,20 +129,8 @@ const NowPlaying = () => {
         {/* Sync Button */}
         {userSync && isGuest && (
           <button
-            className="w-full py-2.5 text-sm font-bold bg-[#21be58] hover:bg-[#07d34f] text-white rounded-xl transition-all shadow-lg active:scale-95"
-            onClick={() => {
-              if (!songData) return;
-
-              const audio = audioRef.current;
-              const latency = (Date.now() - songData.updatedAt) / 1000;
-              const adjustedTime = songData.timestamp + latency;
-
-              audio.currentTime = adjustedTime;
-
-              audio.play()
-                .then(() => setUserSync(false))
-                .catch(err => console.error(err));
-            }}
+            className="w-full py-2.5 text-sm font-bold bg-[#00d084] hover:brightness-110 text-black rounded-full transition-all shadow-lg active:scale-95"
+            onClick={syncPlayback}
           >
             Tap to sync playback
           </button>
