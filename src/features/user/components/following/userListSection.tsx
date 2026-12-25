@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { FollowingCard } from "./FollowingCard";
 
@@ -23,24 +24,22 @@ export function UserListSection({
 }: Props) {
   
   return (
-    <div className="px-8 py-8 border-t border-[#2a2a2a]">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-bold">{title}</h2>
-        <Link to={showAllLink}>
-          <p className="text-[#00d084] text-sm hover:underline">
-            Show All →
-          </p>
+    <section className="min-w-0 rounded-xl border border-[#2a2a2a] p-4 @lg:p-5">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h2 className="text-lg font-bold tracking-tight">{title}</h2>
+        <Link to={showAllLink} className="inline-flex items-center gap-1 text-sm font-semibold text-[#00d084] hover:underline">
+          Show all <ArrowUpRight size={16} />
         </Link>
       </div>
-        {users.length > 0 ? (
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-          {users.slice(0,5).map((user) => (
-            <FollowingCard {...user}/>
+      {users.length > 0 ? (
+        <div className="-mx-2 space-y-1">
+          {users.slice(0, 5).map((user) => (
+            <FollowingCard key={user.id} {...user} compact />
           ))}
-          </div>  
-        ) : (
-          <p className="p-4 text-gray-500">Oops, no users found.</p>
-        )}
-    </div>
+        </div>
+      ) : (
+        <p className="py-6 text-center text-sm text-gray-400">No users yet.</p>
+      )}
+    </section>
   );
 }

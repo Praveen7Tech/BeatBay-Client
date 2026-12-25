@@ -14,23 +14,25 @@ export default function ProfilePage() {
   const handleCancel = () => setActiveSection("default")
 
   return (
-    <div className="flex-1 flex flex-col overflow-hidden bg-[#0f0f0f]">
+    <div className="@container min-h-full bg-[#0f0f0f]">
       <ProfileHeader
         onEditClick={() => setActiveSection("editProfile")}
         onEditPasswordClick={() => setActiveSection("editPassword")}
       />
 
-      <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-[#2a2a2a] scrollbar-track-transparent">
+      <div className="mx-auto max-w-6xl px-4 pb-8 @lg:px-8">
         {activeSection === "editProfile" ? (
           <EditProfileForm onCancel={handleCancel} />
         ) : activeSection === "editPassword" ? (
           <EditPassword onCancel={handleCancel} />
         ) : (
-          <>
+          <div className="space-y-8">
             <MyPlaylists />
-            <FollowingSection />
-            <FollowersSection/>
-          </>
+            <div className="grid gap-4 @2xl:grid-cols-2">
+              <FollowingSection />
+              <FollowersSection />
+            </div>
+          </div>
         )}
       </div>
     </div>

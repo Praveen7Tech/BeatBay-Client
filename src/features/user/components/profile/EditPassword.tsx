@@ -37,8 +37,8 @@ export function EditPassword({ onCancel }: EditPasswordProps) {
   }
 
   return (
-    <div className="max-w-2xl mx-auto p-8">
-      <h1 className="text-3xl font-bold text-gray-100 mb-8">Change Password</h1>
+    <div className="max-w-2xl mx-auto rounded-xl border border-[#2a2a2a] p-4 @lg:p-6">
+      <h1 className="text-2xl font-bold text-gray-100 mb-8">Change Password</h1>
 
       <form onSubmit={handleSubmit(handleEditPassword)}>
         <div className="space-y-6 mb-8">
@@ -88,7 +88,7 @@ export function EditPassword({ onCancel }: EditPasswordProps) {
           </div>
         </div>
 
-        <div className="flex gap-3 pt-8 border-t border-[#2a2a2a]">
+        <div className="flex flex-col @md:flex-row gap-3 pt-6 border-t border-[#2a2a2a]">
           <Button type="submit" theme="user" variant="primary">
             Update Password
           </Button>

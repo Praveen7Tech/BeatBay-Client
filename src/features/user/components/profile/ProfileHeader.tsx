@@ -1,12 +1,11 @@
 "use client"
 
-import { Crown, User } from "lucide-react"
+import { Crown, User, LockKeyhole, LogOut, Pencil, BadgeInfo } from "lucide-react"
 import { useDispatch, useSelector } from "react-redux"
 import { logout } from "@/features/auth/slices/authSlice"
 import { useApi } from "@/core/hooks/api/useApi"
 import { authApi } from "@/features/auth/services/authApi"
 import type { RootState } from "@/core/store/store"
-import { Button } from "@/core/components/button/Button"
 import { clearPlayBackState } from "@/core/service/playerStorageService"
 import { Link } from "react-router-dom"
 import { SpinnerCustom } from "@/components/ui/spinner"
@@ -31,79 +30,59 @@ export function ProfileHeader({ onEditClick, onEditPasswordClick }: profileHeade
     }
   }
 
-  if (!user) return <SpinnerCustom/>;
+  if (!user) return <SpinnerCustom />;
+
+  const actionStyle = "inline-flex items-center justify-center gap-2 rounded-full border border-white/20 px-3 py-2.5 text-sm font-semibold transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-[#00d084] cursor-pointer"
 
   return (
-    <div className="relative min-h-80 bg-linear-to-b from-[#1a4d2e] to-[#0f0f0f] mt-0">
-      <div className="absolute bottom-0 left-0 right-0 px-8 pb-6">
-        {/* Profile Header Content */}
-        <div className="flex items-end gap-6 mb-6">
-          {/* Avatar */}
-          <div className="w-32 h-32 rounded-full border-4 border-[#0f0f0f] flex items-center justify-center shrink-0 overflow-hidden">
+    <header className="relative isolate overflow-hidden bg-linear-to-b from-[#1a4d2e] to-[#0f0f0f]">
+      {/* Decorative record grooves */}
+      <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-36 -z-10 hidden size-[26rem] place-items-center rounded-full border border-white/10 bg-[repeating-radial-gradient(circle,transparent_0_6px,rgba(255,255,255,0.06)_7px,transparent_8px)] [mask-image:linear-gradient(to_bottom,black_55%,transparent)] @2xl:grid">
+        <div className="grid size-32 place-items-center rounded-full border border-white/10 bg-[#1a4d2e]">
+          <div className="size-4 rounded-full bg-[#0f0f0f]" />
+        </div>
+      </div>
+      <div className="mx-auto max-w-6xl px-4 py-7 @lg:p-8">
+        <div className="flex flex-col items-center gap-5 text-center @md:flex-row @md:text-left @2xl:pr-36">
+          <div className="grid size-28 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-[#0f0f0f] bg-[#2b2b2b] shadow-xl @lg:size-36">
             {user.profilePicture ? (
               <img
                 src={user.profilePicture}
                 alt={`${user.name}'s profile`}
-                className="w-full h-full object-cover"
+                className="size-full object-cover"
               />
             ) : (
-              <div className="w-full h-full bg-gray-400 flex items-center justify-center text-4xl font-bold text-gray-600">
-                <User className="w-12 h-12 text-gray-500" />
-              </div>
+              <User className="size-12 text-gray-400" />
             )}
           </div>
-
-          {/* Profile Info */}
-          <div className="flex-1 pb-2">
-            {/* <Link to="/edit-profile"> */}
-            <div className="flex gap-6">
-              <h1 className="text-4xl font-bold mb-2">{user.name}</h1>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/70">My profile</p>
+            <h1 className="my-2 text-3xl font-bold tracking-tight wrap-anywhere @lg:text-5xl">{user.name}</h1>
+            <div className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm text-gray-300 @md:justify-start">
+              <span><strong className="text-[#00d084]">{user.followingCount}</strong> Following</span>
+              <span><strong className="text-[#00d084]">{user.followingCount}</strong> Followers</span>
             </div>
-            {/* </Link> */}
-            <div className="flex gap-6 text-sm">
-              <div>
-                <span className="text-[#00d084] font-semibold">{user.followingCount}</span>
-                <span className="text-gray-400 ml-2">Following</span>
-              </div>
-              <div>
-                <span className="text-[#00d084] font-semibold">{user.followingCount}</span>
-                <span className="text-gray-400 ml-2">Followers</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Logout Button */}
-          <div className="flex gap-3 pb-2">
-            <Link to={'/subscription'}>
-            <Button theme="user" variant="dashboard" >
-              <Crown className="w-4 h-4 text-yellow-400" /> Premium Plans
-            </Button>
-            </Link>
-          </div>
-          <div className="flex gap-3 pb-2">
-            <Button theme="user" variant="dashboard" onClick={handleLogout}>
-              Log Out →
-            </Button>
           </div>
         </div>
 
-        <div className="flex gap-3 justify-start">
-          <Button theme="artist" variant="dashboard" onClick={onEditClick}>
-            Edit personal info
-          </Button>
-
-          <Button theme="artist" variant="dashboard" onClick={onEditPasswordClick}>
-            Edit password
-          </Button>
-          
-          <Button theme="artist" variant="dashboard">
-            <Link to={'/premium/details'}>
-            Premium Info
-            </Link>
-          </Button>
-          
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-2 border-b border-[#2a2a2a] pb-6 @md:justify-start">
+          <button type="button" onClick={onEditClick} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#00d084] px-3 py-2.5 text-sm font-bold text-[#0f0f0f] transition hover:brightness-110">
+            <Pencil size={16} /> Edit profile
+          </button>
+          <button type="button" onClick={onEditPasswordClick} className={actionStyle}>
+            <LockKeyhole size={16} /> Edit password
+          </button>
+          <Link to="/subscription" className={actionStyle}>
+            <Crown size={16} className="text-yellow-400" /> Premium plans
+          </Link>
+          <Link to="/premium/details" className={actionStyle}>
+            <BadgeInfo size={16} /> Premium info
+          </Link>
+          <button type="button" onClick={handleLogout} className="inline-flex cursor-pointer items-center gap-2 rounded-full px-3 py-2.5 text-sm font-semibold text-gray-300 hover:bg-white/10 hover:text-white @3xl:ml-auto">
+            <LogOut size={16} /> Log out
+          </button>
         </div>
       </div>
-    </div>
+    </header>
   )
 }
