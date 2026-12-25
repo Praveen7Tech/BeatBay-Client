@@ -1,7 +1,7 @@
-import { useRef, useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect } from "react";
 
 export const useAudioEngine = () => {
-  const audio = useRef<HTMLAudioElement>(new Audio()).current;
+  const [audio] = useState(() => new Audio());
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -9,8 +9,8 @@ export const useAudioEngine = () => {
 
   useEffect(() => {
     const onTimeUpdate = () => setCurrentTime(audio.currentTime);
-    const onDurationChange = () => setDuration(audio.duration);
-    const onPlay = () => setIsPlaying(true);
+    const onDurationChange = () => setDuration(audio.duration || 0);
+    const onPlay = () => setIsPlaying(!audio.paused);
     const onPause = () => setIsPlaying(false);
 
     audio.addEventListener("timeupdate", onTimeUpdate);
@@ -27,37 +27,27 @@ export const useAudioEngine = () => {
     };
   }, [audio]);
 
-  // LOAD AND PLAY SONG
+  // Start the media request immediately so pause() also cancels pending playback.
   const loadAndPlay = useCallback(
     async (url: string, startTime = 0) => {
-      return new Promise<void>((resolve) => {
-  
-        if (audio.src !== url) {
-          audio.src = url;
-          audio.load();
-        }
-
-        const onLoaded = async () => {
-          audio.removeEventListener("loadedmetadata", onLoaded);
-          audio.currentTime = startTime;
-
-          try {
-            await audio.play();
-          } catch {
-            console.warn("Playback blocked");
-          }
-          resolve();
-        };
-
-        audio.addEventListener("loadedmetadata", onLoaded);
-      });
+      if (audio.src !== url) {
+        audio.src = url;
+        audio.load();
+      }
+      audio.currentTime = startTime;
+      try {
+        await audio.play();
+      } catch (error) {
+        if ((error as Error).name !== "AbortError") console.warn("Playback blocked", error);
+      }
     },
     [audio]
   );
 
-  const toggle = useCallback(() =>{
-    (audio.paused ? audio.play() : audio.pause())
-  },[audio] );
+  const toggle = useCallback(() => {
+    if (audio.paused) void audio.play().catch(() => {});
+    else audio.pause();
+  }, [audio]);
 
   const seek = useCallback((time: number) => {
     audio.currentTime = time;

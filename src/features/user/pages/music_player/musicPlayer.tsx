@@ -6,6 +6,7 @@ import { usePlayer } from "@/core/context/AudioProvider";
 import { useSelector } from "react-redux";
 import { RootState } from "@/core/store/store";
 import { cn } from "@/lib/utils";
+import { notifyPlaybackLocked, playbackLockMessage } from "@/core/utils/playbackLock";
 import { useRoomContext } from "@/core/context/RoomContext";
 
 export const MusicPlayer = () => {
@@ -25,20 +26,25 @@ export const MusicPlayer = () => {
   } = usePlayer();
 
   const room = useSelector((state: RootState) => state.privateRoom);
-  const roomPlayer = room.isActive ? useRoomContext() : null;
+  const roomPlayer = useRoomContext();
 
   const hasSong = !!currentSong;
   const isBlocked = room.isActive;
   const shouldDisableControls = isBlocked || !hasSong;
 
-  const progress = duration ? (currentTime / duration) * 100 : 0;
+  const coverImage = isBlocked ? room.songData?.image : currentSong?.coverImageUrl;
+  const title = isBlocked ? room.songData?.title || "Private room" : currentSong?.title || "No song playing";
+  const subtitle = isBlocked ? "Private room · Personal playback locked" : currentSong?.artist?.name || "Choose a track to start";
+  const elapsed = isBlocked ? roomPlayer.currentTime : currentTime;
+  const length = isBlocked ? roomPlayer.duration : duration;
+  const progress = length ? (elapsed / length) * 100 : 0;
 
   // handle volume and volume controll based on the room state
-  const volumeValue = room.isActive ? roomPlayer?.volume ?? 50 : volume;
-  const setVolumeValue = room.isActive ? roomPlayer?.setVolume : setVolume;
+  const volumeValue = room.isActive ? roomPlayer.volume : volume;
+  const setVolumeValue = room.isActive ? roomPlayer.setVolume : setVolume;
 
   const message = isBlocked
-    ? "Player controls are locked while you are in a private room"
+    ? playbackLockMessage
     : "No song playing";
 
   return (
@@ -48,8 +54,8 @@ export const MusicPlayer = () => {
         {/* LEFT */}
         <div className="flex items-center gap-4 w-[30%] min-w-45">
           <div className="w-14 h-14 rounded bg-[#282828] flex items-center justify-center overflow-hidden shrink-0">
-            {currentSong?.coverImageUrl ? (
-              <img src={currentSong.coverImageUrl} className="w-full h-full object-cover" alt="" />
+            {coverImage ? (
+              <img src={coverImage} className="w-full h-full object-cover" alt="" />
             ) : (
               <Music className="w-6 h-6 text-[#535353]" />
             )}
@@ -57,10 +63,10 @@ export const MusicPlayer = () => {
 
           <div className="overflow-hidden">
             <p className="text-sm font-bold text-white truncate">
-              {currentSong?.title || "No song playing"}
+              {title}
             </p>
             <p className="text-xs text-[#a7a7a7] truncate">
-              {currentSong?.artist?.name || "Choose a track to start"}
+              {subtitle}
             </p>
           </div>
         </div>
@@ -78,6 +84,7 @@ export const MusicPlayer = () => {
                 )}
                 onClick={(e) => {
                   if (shouldDisableControls) e.preventDefault();
+                  if (isBlocked) notifyPlaybackLocked();
                 }}
               >
                 <button onClick={!shouldDisableControls ? skipBackward : undefined}>
@@ -88,7 +95,7 @@ export const MusicPlayer = () => {
                   onClick={!shouldDisableControls ? playPause : undefined}
                   className="w-10 h-10 rounded-full bg-spotify-green flex items-center justify-center shadow-lg"
                 >
-                  {isPlaying ? (
+                  {(isBlocked ? roomPlayer.isPlaying : isPlaying) ? (
                     <Pause size={20} className="text-black fill-black cursor-pointer" />
                   ) : (
                     <Play size={20} className="text-black fill-black ml-0.5 cursor-pointer" />
@@ -127,10 +134,11 @@ export const MusicPlayer = () => {
                 )}
               >
                 <span className="text-[11px] text-[#a7a7a7] w-10 text-right">
-                  {formatTime(currentTime)}
+                  {formatTime(elapsed)}
                 </span>
 
                 <Slider
+                  disabled={shouldDisableControls}
                   value={[progress]}
                   onValueChange={(v) => {
                     if (!shouldDisableControls) {
@@ -143,7 +151,7 @@ export const MusicPlayer = () => {
                 />
 
                 <span className="text-[11px] text-[#a7a7a7] w-10">
-                  {formatTime(duration)}
+                  {formatTime(length)}
                 </span>
               </div>
             </TooltipTrigger>

@@ -1,16 +1,15 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { Check, User, X, Radio } from "lucide-react";
+import { Check, User, X, Radio, LoaderCircle } from "lucide-react";
 import { useSelector } from "react-redux";
 import { motion, AnimatePresence } from "framer-motion"; 
 import { RootState } from "@/core/store/store";
-import { SpinnerCustom } from "@/components/ui/spinner";
 import { Friends } from "../../utils/api.types";
 import { useFriendActions } from "@/core/hooks/private-room/actions/useFriendsActions";
 import { useFriendsActivity } from "./useFriendsActivity";
 import { cn } from "@/lib/utils";
 
-const FriendsActivity = () => {
+const FriendsActivity = ({ inRoom = false }: { inRoom?: boolean }) => {
   const user = useSelector((state: RootState) => state.auth.user);
   const inviteState = useSelector((state: RootState) => state.inviteState.invites);
 
@@ -42,19 +41,19 @@ const FriendsActivity = () => {
     });
   }, [friends, inviteState]);
 
-  if (isLoading) return <div className="flex justify-center p-8"><SpinnerCustom /></div>;
+  if (isLoading) return <div className="flex justify-center p-8"><LoaderCircle aria-label="Loading friends" className="size-5 animate-spin text-spotify-secondary" /></div>;
   if (isError) return <p className="text-red-500 text-sm p-4">Error: {error?.message}</p>;
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between mb-6 px-2">
-        <h2 className="text-sm font-bold text-spotify-secondary uppercase tracking-widest">
-          Friends Activity
+    <div className="pb-3">
+      <div className={inRoom ? "mb-4" : "sticky top-0 z-10 flex items-center justify-between bg-spotify-dark px-5 py-4"}>
+        <h2 className={inRoom ? "text-xl font-bold tracking-tight" : "text-sm font-bold text-spotify-secondary uppercase tracking-widest"}>
+          {inRoom ? "Invite friends" : "Friends Activity"}
         </h2>
-        <User size={16} className="text-spotify-secondary" />
+        {!inRoom && <User size={16} className="text-spotify-secondary" />}
       </div>
 
-      <div className="space-y-4">
+      <div className={inRoom ? "relative grid gap-3 @2xl:grid-cols-2 @5xl:grid-cols-3" : "relative space-y-1 px-3"}>
         {/* AnimatePresence handles items being added/removed */}
         <AnimatePresence mode="popLayout">
           {sortedFriends.map((friend: Friends) => {
@@ -71,7 +70,9 @@ const FriendsActivity = () => {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
-                  className="flex items-center gap-3 px-2 group"
+                  className={cn("group flex min-w-0 items-center gap-3", inRoom
+                    ? "rounded-xl border border-[#282828] bg-[#181818] p-4 hover:bg-[#202020]"
+                    : "rounded-lg p-2 hover:bg-[#1a1a1a]")}
                 >
                   {/* PROFILE SECTION */}
                   <Link to={`/profile/${friend.id}`} className="relative shrink-0">
@@ -110,12 +111,14 @@ const FriendsActivity = () => {
                     ) : state === "recieved" ? (
                       <div className="flex gap-1">
                         <button
+                          aria-label={`Accept invitation from ${friend.name}`}
                           onClick={() => acceptInvite(friend.id)}
                           className="p-1.5 rounded-full bg-[#1DB954] text-black hover:scale-110 transition"
                         >
                           <Check size={14} strokeWidth={3} />
                         </button>
                         <button
+                          aria-label={`Decline invitation from ${friend.name}`}
                           onClick={() => rejectInvite(friend.id)}
                           className="p-1.5 rounded-full bg-[#ff4d4d] text-white hover:scale-110 transition"
                         >
@@ -127,7 +130,9 @@ const FriendsActivity = () => {
                     ) : (
                       <button
                         onClick={() => sendInvite(friend.id)}
-                        className="hidden group-hover:block px-3 py-1 text-[11px] font-bold border border-spotify-secondary rounded-full text-white hover:border-white transition-all"
+                        className={inRoom
+                          ? "cursor-pointer rounded-full bg-[#00d084] px-4 py-2 text-xs font-bold text-black hover:brightness-110"
+                          : "hidden group-hover:block px-3 py-1 text-[11px] font-bold border border-spotify-secondary rounded-full text-white hover:border-white transition-all"}
                       >
                         Invite
                       </button>
@@ -141,7 +146,7 @@ const FriendsActivity = () => {
       </div>
 
       {friends?.friends.length === 0 && (
-        <p className="text-xs text-spotify-secondary text-center mt-10 italic">Follow friends to see activity</p>
+        <p className="text-xs text-spotify-secondary text-center mt-3 italic">Follow friends to see activity</p>
       )}
     </div>
   );

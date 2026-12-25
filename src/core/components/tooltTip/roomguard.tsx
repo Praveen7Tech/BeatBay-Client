@@ -1,3 +1,4 @@
+import { notifyPlaybackLocked, playbackLockMessage } from "@/core/utils/playbackLock";
 import React from "react";
 import {
   Tooltip,
@@ -20,12 +21,20 @@ export const RoomGuard = ({  children }: RoomGuardProps) => {
     return (
         <Tooltip>
         <TooltipTrigger asChild>
-            <div className="inline-block opacity-50 cursor-not-allowed">
+            <div
+              className="inline-block opacity-50 cursor-not-allowed"
+              aria-disabled="true"
+              onClickCapture={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                notifyPlaybackLocked();
+              }}
+            >
             {children}
             </div>
         </TooltipTrigger>
         <TooltipContent side="top">
-            <p>You can't access this song right now!</p>
+            <p>{playbackLockMessage}</p>
         </TooltipContent>
         </Tooltip>
     );
