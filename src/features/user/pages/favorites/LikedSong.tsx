@@ -7,7 +7,7 @@ import LikedSongsHeader from "../../components/favorites/LikedSongsHeader";
 import LikedSongsActions from "../../components/favorites/LikedSongsActions";
 import LikedSongsTable from "../../components/favorites/LikedSongsTable";
 import { useSongActions } from "@/core/hooks/song/useSongActions";
-import { usePlayer } from "@/core/context/AudioProvider";
+import { usePlayer } from "@/core/context/usePlayer";
 
 const LikedSongs = () => {
   const [searchQuery, setSearchQuery] = useState("");

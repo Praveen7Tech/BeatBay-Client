@@ -1,5 +1,5 @@
 import { Slider } from "@/components/ui/slider";
-import { useRoomContext } from "@/core/context/RoomContext";
+import { useRoomContext } from "@/core/context/useRoomContext";
 import { RootState } from "@/core/store/store";
 import { formatTime } from "@/core/utils/formatTime";
 import { Play, Pause, SkipBack, SkipForward, Music } from "lucide-react";

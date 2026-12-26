@@ -41,7 +41,7 @@ export function AuthFooter() {
         </Link>
       </>
     );
-  } else if (path === "/"){
+  } else if (path === "/signup"){
     content = (
       <>
         Already have an account?{" "}
@@ -58,7 +58,7 @@ export function AuthFooter() {
       <>
         Don't have an account?{" "}
         <Link
-          to="/"
+          to="/signup"
           className="text-green-500 hover:text-green-400 font-semibold"
         >
           Register

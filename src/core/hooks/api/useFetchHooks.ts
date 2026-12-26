@@ -1,20 +1,15 @@
 import { artistApi } from "@/features/artist/services/artist.api"
-import { userApi } from "@/features/user/services/userApi"
+import { userApi, type CatalogItem } from "@/features/user/services/userApi"
 import { useQuery } from "@tanstack/react-query"
 
-export const useUserSongs = ()=>{
-    return useQuery({
-        queryKey: ["songs"],
-        queryFn: userApi.fetchSong
+export const useHomeCatalog = (type: "songs" | "albums", guest: boolean) =>
+    useQuery<Pick<CatalogItem, "id" | "title" | "coverImageUrl">[]>({
+        queryKey: [guest ? "guest" : "listener", type, "home"],
+        queryFn: async () => {
+            if (guest) return (await userApi.catalog(type)).docs
+            return type === "songs" ? userApi.fetchSong() : userApi.fetchAlbums()
+        }
     })
-}
-
-export const useUserAlbums = () =>{
-    return useQuery({
-        queryKey: ["albums"],
-        queryFn: userApi.fetchAlbums
-    })
-}
 
 export const useArtistSongs = ()=>{
     return useQuery({
@@ -39,8 +34,9 @@ export const useUserPlayLists = (page?:number, limit?:number,options = {})=>{
     })
 }
 
-export const useUserFollowing = (page:number, limit :number) =>{
+export const useUserFollowing = (page:number, limit :number, enabled = true) =>{
     return useQuery({
+        enabled,
         queryKey: ["followingList", page, limit],
         queryFn: () => userApi.following(page, limit),
         placeholderData: (previousData) => previousData

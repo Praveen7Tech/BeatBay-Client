@@ -1,7 +1,6 @@
+import { RoomPlayerContext } from "./useRoomContext";
 import React, {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useLayoutEffect,
   useState
@@ -10,22 +9,6 @@ import { useDispatch, useSelector, useStore } from "react-redux";
 import { RootState } from "../store/store";
 import { socket } from "../config/socket";
 import { setCurrentSong, type SongData } from "@/features/user/slice/privateRoomSlice";
-
-interface RoomPlayerContextType {
-  isPlaying: boolean;
-  currentTime: number;
-  duration: number;
-  handlePlayPause: () => void;
-  seek: (time: number) => void;
-  skipNext: () => void;
-  skipPrev: () => void;
-  syncPlayback: () => void;
-  userSync: boolean;
-  volume: number;
-  setVolume: (v: number) => void;
-}
-
-const RoomPlayerContext = createContext<RoomPlayerContextType | null>(null);
 
 export const RoomPlayerProvider = ({ children }: { children: React.ReactNode }) => {
   const [audio] = useState(() => new Audio());
@@ -123,6 +106,31 @@ export const RoomPlayerProvider = ({ children }: { children: React.ReactNode }) 
     if (room.isActive) syncPlayback();
   }, [room.isActive, syncPlayback]);
 
+  // SKIP FORWARD / BACKWARD
+  const skip = useCallback((dir: "next" | "prev") => {
+    if (!inCurrentRoom() || !isHost || !songData || room.queue.length === 0) return;
+
+    const index = room.queue.findIndex(s => s.id === songData.id);
+    if (index === -1) return;
+
+    const nextIndex =
+      dir === "next"
+        ? (index + 1) % room.queue.length
+        : (index - 1 + room.queue.length) % room.queue.length;
+
+    const nextSong = room.queue[nextIndex];
+
+    socket.emit("player_action", {
+      roomId: room.roomId,
+      songData: {
+        ...nextSong,
+        isPlaying: true,
+        timestamp: 0,
+        updatedAt: Date.now()
+      }
+    });
+  }, [inCurrentRoom, isHost, room.queue, room.roomId, songData]);
+
   /* ----------------------------------------
      AUDIO EVENTS
   ---------------------------------------- */
@@ -144,7 +152,7 @@ export const RoomPlayerProvider = ({ children }: { children: React.ReactNode }) 
       audio.removeEventListener("loadedmetadata", onLoadedMetadata);
       audio.removeEventListener("ended", onEnded);
     };
-  }, [audio, isHost, songData, room.queue, inCurrentRoom]);
+  }, [audio, isHost, skip]);
 
     /* ----------------------------------------
      STOP PLAYBACH WHEN HOST GOT REFRESH/DISCONNECTED
@@ -224,30 +232,7 @@ export const RoomPlayerProvider = ({ children }: { children: React.ReactNode }) 
     });
   };
 
-  // SKIP FORWARD / BACKWARD
-  const skip = (dir: "next" | "prev") => {
-    if (!inCurrentRoom() || !isHost || !songData || room.queue.length === 0) return;
 
-    const index = room.queue.findIndex(s => s.id === songData.id);
-    if (index === -1) return;
-
-    const nextIndex =
-      dir === "next"
-        ? (index + 1) % room.queue.length
-        : (index - 1 + room.queue.length) % room.queue.length;
-
-    const nextSong = room.queue[nextIndex];
-
-    socket.emit("player_action", {
-      roomId: room.roomId,
-      songData: {
-        ...nextSong,
-        isPlaying: true,
-        timestamp: 0,
-        updatedAt: Date.now()
-      }
-    });
-  };
 
     // HANDLE SET VOLUME
   const handleSetVolume = useCallback(
@@ -278,10 +263,4 @@ export const RoomPlayerProvider = ({ children }: { children: React.ReactNode }) 
       {children}
     </RoomPlayerContext.Provider>
   );
-};
-
-export const useRoomContext = () => {
-  const ctx = useContext(RoomPlayerContext);
-  if (!ctx) throw new Error("RoomPlayerContext missing");
-  return ctx;
 };

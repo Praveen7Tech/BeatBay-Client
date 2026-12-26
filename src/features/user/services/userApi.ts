@@ -3,7 +3,21 @@ import { axiosInstance } from "@/core/api/axios";
 import { AlbumResponse, ArtistDetailsResponse, Data, EditPassResponse, EditProfileResponse, FetchAlbum, FetchSongs, FollowersResponse, FriendsResponse, LikedSondResponse, NewPlayListResponse, PaymentHistory, PlaylistDetailsResponse, PlayListsResposne, PremiumPrice, SearchResponse, SearchSongResponse, SongDetailsResponse, SubscriptionResponse, UserProfileResponseDTO } from "../utils/api.types";
 
 
+export interface CatalogItem {
+  id: string;
+  title: string;
+  artistName: string;
+  coverImageUrl: string;
+}
+
 export const userApi ={
+    catalog: async (type: "songs" | "albums", params: { id?: string; q?: string; page?: number; limit?: number } = {}) => {
+      const response = await axiosInstance.get<{ docs: CatalogItem[]; totalPages: number }>(
+        "/user/catalog/" + type, { params }
+      );
+      return response.data;
+    },
+
     editProfile: async (data: FormData): Promise<EditProfileResponse> => {
         const response = await axiosInstance.put<EditProfileResponse>(API_ROUTES_USER.EDIT_PROFILE, data);
         return response.data;
@@ -119,7 +133,13 @@ export const userApi ={
       return response.data
     },
 
-    fetchPaginatedData: async ({ type, page, limit, q, genre }: any) => {
+    fetchPaginatedData: async ({ type, page, limit, q, genre }: {
+      type: string;
+      page: number;
+      limit: number;
+      q?: string;
+      genre?: string;
+    }): Promise<{ docs: { id: string; title: string; coverImageUrl: string }[]; totalPages: number }> => {
       const endpoint = type === 'songs' ? '/user/songs' : '/user/albums';
       const response = await axiosInstance.get(endpoint, {
         params: { page, limit, q, genre }

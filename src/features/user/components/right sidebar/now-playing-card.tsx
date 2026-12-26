@@ -2,7 +2,7 @@
 
 import { useSelector } from "react-redux"
 import type { RootState } from "@/core/store/store"
-import { usePlayer } from "@/core/context/AudioProvider"
+import { usePlayer } from "@/core/context/usePlayer";
 import { ChartNoAxesColumn, Music } from "lucide-react"
 import { Link } from "react-router-dom"
 

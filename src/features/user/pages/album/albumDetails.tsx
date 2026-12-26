@@ -4,7 +4,7 @@ import { SongTable } from "@/core/components/song/SongTable";
 import { SpinnerCustom } from "@/components/ui/spinner";
 import { useSongActions } from "@/core/hooks/song/useSongActions";
 import { useAlbumDetails } from "@/core/hooks/api/useFetchHooks";
-import { usePlayer } from "@/core/context/AudioProvider";
+import { usePlayer } from "@/core/context/usePlayer";
 
 export default function AlbumDetail() {
 

@@ -1,0 +1,42 @@
+/* The listener panel can be much narrower than the browser between both sidebars. */
+.listener main { overflow-wrap: anywhere; }
+.listener main .min-h-screen { min-height: 100%; }
+.listener .track-list { table-layout: fixed; }
+.listener .track-list th:first-child { width: 3rem; }
+.listener .track-list th:nth-child(3) { width: 15%; }
+.listener .track-list th:nth-child(4) { width: 3.5rem; }
+.listener .liked-tracks th:nth-child(4) { width: 7rem; }
+.listener .track-list th:nth-child(5) { width: 5rem; }
+.listener .track-list th:last-child { width: 4rem; }
+.listener .track-list td:nth-child(2) div { min-width: 0; }
+.listener .track-list td:nth-child(2) img { flex-shrink: 0; }
+.listener .track-list td:nth-child(2) p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@container (width < 36rem) {
+  .listener main :is(.p-8, .p-6, .px-8, .px-6, .p-10) { padding-inline: 0.875rem; }
+  .listener .track-list :is(td, th) { padding-inline: 0.25rem; }
+  .listener .track-list th:first-child { width: 1.75rem; }
+  .listener .track-list th:nth-child(4) { width: 2rem; }
+  .listener .liked-tracks th:nth-child(4) { width: 5.25rem; }
+  .listener .track-list th:nth-child(5) { width: 3rem; }
+  .listener .track-list th:last-child { width: 2.75rem; }
+  .listener .track-list td:nth-child(2) .flex { gap: 0.5rem; }
+  .listener .track-list img { width: 2rem; height: 2rem; }
+  .listener main :is(.text-4xl, .text-5xl) { font-size: 1.875rem; }
+}
+@media (hover: none) {
+  .listener :is(button, svg).group-hover\:opacity-100 { opacity: 1; }
+  .listener .group button.group-hover\:block { display: block; }
+}
+@media (width < 64rem) {
+  body:has(.listener) .toaster { bottom: calc(10.5rem + env(safe-area-inset-bottom)) !important; }
+  .listener main .fixed.inset-0 { z-index: 60; }
+}
+@media (max-height: 500px) {
+  .listener > nav { height: 3rem; }
+  .listener > nav:first-child + div { padding-top: 3rem; }
+}

@@ -1,5 +1,5 @@
 import { lazy } from "react";
-import { Route } from "react-router-dom";
+import { Navigate, Route } from "react-router-dom";
 import PublicOnlyRoute from "./Public-route";
 
 const SignupPage = lazy(() => import("../features/auth/pages/Signup"));
@@ -20,7 +20,8 @@ const LandingPage = lazy(() => import("../features/artist/pages/landing page/Lan
 export const authRoutes = (
   <Route element={<PublicOnlyRoute />}>
     <Route path="/login" element={<LoginPage />} />
-    <Route path="/" element={<SignupPage />} />
+    <Route path="/" element={<Navigate to="/home" replace />} />
+    <Route path="/signup" element={<SignupPage />} />
     <Route path="/verify-otp" element={<VerifyOTPPage />} />
     <Route path="/forgot-password" element={<ForgotPassword />} />
     <Route path="/reset-password" element={<ResetPassword />} />
