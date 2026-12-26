@@ -22,23 +22,30 @@ This independent, **non-commercial learning project** takes inspiration from Spo
 
 ## Private Room
 
-![BeatBay Private Room with Asha hosting, Ravi listening, and three tracks in the shared queue](docs/images/private-room.png)
+**One host, two guests, one queue.** Asha controls playback, Ravi adds the next track and Nila joins partway through. Each listener keeps their own library. The room shares the listening position and queue.
 
-*Actual room component rendered with fictional accounts, tracks and sample artwork.*
+[![Asha hosting Ravi and Nila with 12 songs in Up next and Friends Activity on the right](docs/images/host.png)](docs/ROOM_WALKTHROUGH.md)
 
-### Try a room with two people
+**[Explore the full three-person walkthrough →](docs/ROOM_WALKTHROUGH.md)** · [Original session screenshots](docs/ROOM_WALKTHROUGH.md#original-session)
 
-1. Open two browser profiles or devices. Sign in as **Asha** and **Ravi** using the two listener accounts below. Have them follow each other and stay online.
-2. Asha opens **Private Room** and invites Ravi from the friends list. Ravi selects the check mark beside Asha in **Friends Activity** or **Invite friends**. Both should appear under **In the room**.
-3. Choose **Add song**, search for a track and add it. Have Ravi add another. Both screens should show the same **Up next** queue.
-4. Asha presses **Play** and seeks to 1:18. Ravi should hear the same section. If the browser blocks autoplay, Ravi can select **Tap to sync playback**.
-5. Try playing a different song from Home. Personal playback stays locked while the room is active. When Ravi leaves, Asha can continue. When the host leaves, the room ends.
-
-| Host | Invited listener |
+| Asha sends two invitations | Ravi accepts or declines |
 | --- | --- |
-| Starts the room by inviting a friend. Controls play, pause, seek and skip. Can remove a guest or end the room. | Accepts or declines, follows the host’s playback, contributes to the queue and can leave independently. |
+| ![Two invites marked Sent](docs/images/sent.png) | ![Incoming invitation with accept and decline buttons](docs/images/ravi-accept.png) |
 
-**Why two profiles?** Tabs in the same browser profile share the login cookie. Use two profiles, separate devices, or a regular window and a private window. If the friend is missing, check that both accounts follow each other and are online.
+| Try it | What to look for |
+| --- | --- |
+| [Add a song](docs/images/search.png) | Search by artist, press Enter and select **Add**. Everyone sees the updated queue. |
+| [Compare Ravi’s player](docs/images/ravi-room.png) | Guests can add songs. The host controls playback and seeking. |
+| [Sync Nila’s player](docs/images/nila-sync.png) | If autoplay is blocked, select **Tap to sync playback**. |
+| [Go back Home](docs/images/nila-browse.png) | The active room stays visible. Personal playback remains locked. |
+| [Remove a guest](docs/images/remove.png) | The host uses × under **In the room**. The × under **Up next** removes a song. |
+| [Start another room](docs/images/nila-new.png) | After leaving, invite a different online friend. |
+
+*The walkthrough pairs original session captures with staged views of the actual components. The three listeners, covers and libraries are demo data. See the [catalog references](docs/ROOM_WALKTHROUGH.md#catalog-references) for release credits.*
+
+### Reproduce the demo
+
+Use two separate browser profiles or devices with the [demo accounts](#demo-accounts). Have the listeners follow each other, then open **Private Room** and select **Invite**. A third listener account is optional for Nila’s perspective. [See the smaller two-listener example](docs/images/private-room.png).
 
 ## Demo accounts
 
@@ -144,6 +151,20 @@ flowchart TD
 | Forms and identity | React Hook Form and Zod validate input. Google OAuth complements email and OTP flows. |
 
 The [API repository](https://github.com/Praveen7Tech/BeatBay-Backend) covers the Express and MongoDB layers of the MERN stack, Clean Architecture, SOLID, Redis, Docker, GitHub Actions and AWS deployment.
+
+## Notifications and UI components
+
+![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-New%20York-171717?logo=shadcnui) ![BullMQ](https://img.shields.io/badge/BullMQ-Fan%20notifications-C4302B)
+
+<img align="right" width="230" alt="Sample notification panel with a room invite and artist releases" src="docs/images/alerts.png">
+
+**When an artist releases a song**, the backend queues a BullMQ job in Redis. A worker looks up followers, sends live updates through Socket.IO and saves notifications in batches. Room invitations go through the room socket controller directly.
+
+**In the browser**, the [socket listener](src/core/hooks/private-room/listners/useFriendsActivityListner.tsx) displays a Sonner toast and adds non-temporary items to [Redux](src/features/user/slice/notificationSlice.ts). The [bell menu](src/features/user/components/common/NotificationComponent.tsx) displays the unread count, recent messages and read controls.
+
+**How the panel is built.** BeatBay uses [shadcn/ui’s New York configuration](components.json) with locally maintained [UI components](src/components/ui). The bell combines Popover, ScrollArea, Avatar, Badge and Button. Radix UI provides interaction primitives, Tailwind CSS handles styling and Lucide supplies icons.
+
+<br clear="right">
 
 ## Checks and deployment
 
