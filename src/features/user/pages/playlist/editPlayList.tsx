@@ -38,16 +38,16 @@ export const PlaylistEditDialog = ({isOpen, onClose, initialData, playlistId }: 
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50">
-            <div className="bg-[#282828] rounded-lg w-full max-w-lg p-6">
+        <div className="fixed inset-0 p-3 bg-black/80 flex items-center justify-center z-50">
+            <div className="bg-[#282828] rounded-lg w-full max-w-lg max-h-[90dvh] overflow-y-auto p-4 sm:p-6">
                 <div className="flex items-center justify-between mb-6">
                     <h2 className="text-2xl font-bold text-white">Edit details</h2>
                     <button type="button" onClick={onClose} /*...*/> <X className="h-6 w-6" /> </button>
                 </div>
 
                 <form onSubmit={handleSubmit(handleEdit)}> 
-                    <div className="flex gap-6 mb-6">
-                        <label className="w-40 h-40 bg-[#333333] rounded-lg flex items-center justify-center cursor-pointer hover:bg-[#3e3e3e] transition-colors group relative overflow-hidden">
+                    <div className="flex flex-col sm:flex-row gap-4 mb-6">
+                        <label className="size-28 sm:size-40 self-center shrink-0 bg-[#333333] rounded-lg flex items-center justify-center cursor-pointer hover:bg-[#3e3e3e] transition-colors group relative overflow-hidden">
                             {preview ? (
                                 <>
                                     <img src={preview} alt="Playlist cover" className="w-full h-full object-cover" />

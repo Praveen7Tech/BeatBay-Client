@@ -30,7 +30,7 @@ const Premium = () => {
           </p>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-6 items-start">
+        <div className="grid @4xl:grid-cols-3 @max-4xl:mx-auto @max-4xl:max-w-md gap-6 items-start">
           {plans?.map((plan) => (
             <PricingCard key={plan.name} {...plan} priceId={plan.id} setIsProcessing={setIsProcessing}/>
           ))}

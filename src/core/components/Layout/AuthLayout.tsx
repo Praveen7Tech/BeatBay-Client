@@ -18,7 +18,7 @@ export default function AuthLayout({ children, title, subtitle, googleRole }: Sp
     <main className="min-h-screen w-full bg-black flex items-center justify-center px-4">
       
       {/* Form Wrapper - Plain black, no shadow, no background blur */}
-      <div className="sc-3b284ce5-0 bWLMep">
+      <div className="sc-3b284ce5-0 bWLMep max-w-full py-6 [&_input]:max-w-full [&_input]:min-w-0 [&_h1]:wrap-anywhere max-sm:[&_h1]:text-3xl [&_.relative:has(>div>img)]:overflow-clip">
         <AppLogo/>
         <div className="text-center mb-10">
           <h1 className="text-5xl font-black text-white mb-3 tracking-tight">{title}</h1>

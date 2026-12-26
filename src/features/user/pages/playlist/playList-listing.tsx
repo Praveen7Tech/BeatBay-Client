@@ -61,13 +61,13 @@ const Playlists = () => {
 
   /* ---------------- UI ---------------- */
   return (
-    <div className="min-h-full p-6 flex flex-col">
+    <div className="min-h-full p-3 @lg:p-6 flex flex-col">
       <div className="max-w-7xl mx-auto w-full grow flex flex-col">
         <h1 className="text-white text-3xl font-bold mx-6 my-10">
          Playlists
         </h1>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 auto-rows-fr">
+        <div className="grid grid-cols-2 @md:grid-cols-3 @2xl:grid-cols-4 @4xl:grid-cols-5 gap-4 auto-rows-fr">
           {playlists.length > 0 ? (
             playlists.map((playlist) => (
               <PlaylistCard

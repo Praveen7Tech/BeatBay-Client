@@ -15,7 +15,7 @@ export const ArtistProfileHeader = ({
   profilePicture,
 }: ArtistProfileHeaderProps) => {
 
-  let verified = true;
+  const verified = true;
 
   const { isFollowing, toggleFollow } = useFollowStatus(_id,"artist");
 
@@ -24,16 +24,16 @@ export const ArtistProfileHeader = ({
   const [imageError, setImageError] = useState(false);
 
   return (
-    <div className="relative w-full">
+    <div className="relative isolate w-full">
       {/* Background */}
-      <div className="w-full h-80 bg-linear-to-b from-primary/40 to-transparent" />
+      <div className="absolute inset-0 -z-10 bg-linear-to-b from-primary/40 to-transparent" />
 
       {/* Header */}
-      <div className="absolute top-0 left-0 w-full h-80 flex items-end px-8 pb-8">
-        <div className="flex items-end gap-8">
+      <div className="w-full p-5 @lg:p-8">
+        <div className="flex flex-col items-center gap-4 text-center @xl:flex-row @xl:gap-8 @xl:text-left">
 
           {/* Artist Image / Fallback */}
-          <div className="w-56 h-56 rounded-full shadow-2xl overflow-hidden bg-[#2a2a2a] flex items-center justify-center">
+          <div className="size-36 shrink-0 @xl:size-48 rounded-full shadow-2xl overflow-hidden bg-[#2a2a2a] flex items-center justify-center">
             {hasImage && !imageError ? (
               <img
                 src={profilePicture}
@@ -68,7 +68,7 @@ export const ArtistProfileHeader = ({
               </div>
             )}
 
-            <h1 className="text-7xl font-black leading-none mb-4">
+            <h1 className="text-3xl @lg:text-5xl @4xl:text-7xl wrap-anywhere font-black leading-none mb-4">
               {name}
             </h1>
 
@@ -80,7 +80,7 @@ export const ArtistProfileHeader = ({
       </div>
 
       {/* Buttons */}
-      <div className="mt-6 px-8 flex items-center gap-4">
+      <div className="px-4 pb-4 flex flex-wrap justify-center @xl:justify-start items-center gap-4">
         {/* <Button
           size="lg"
           className="rounded-full h-14 px-8 bg-primary hover:bg-primary/90 hover:scale-105 transition-all"

@@ -18,13 +18,13 @@ const LikedSongsTable = ({
 }: LikedSongsTableProps) => {
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
   return (
-    <div className="px-6 bg-spotify-dark">
-      <table className="w-full">
+    <div className="px-2 @lg:px-6 bg-spotify-dark">
+      <table className="track-list liked-tracks w-full">
         <thead>
           <tr className="border-b border-border text-muted-foreground text-sm">
             <th className="text-left py-3 px-4 font-medium w-12">#</th>
             <th className="text-left py-3 px-4 font-medium">Title</th>
-            <th className="text-left py-3 px-4 font-medium hidden lg:table-cell">
+            <th className="text-left py-3 px-4 font-medium hidden @2xl:table-cell">
               Date Added
             </th>
             <th className="text-right py-3 px-4 font-medium">
@@ -73,8 +73,8 @@ const LikedSongsTable = ({
                 </div>
                 </Link>
               </td>
-              <td className="py-2 px-4 hidden lg:table-cell text-muted-foreground">
-                {format(parseISO(song?.likedAt!), "MMM dd, yyyy")}
+              <td className="py-2 px-4 hidden @2xl:table-cell text-muted-foreground">
+                {song.likedAt ? format(parseISO(song.likedAt), "MMM dd, yyyy") : "—"}
               </td>
               <td className="py-2 px-4 text-right">
                 <div

@@ -29,7 +29,7 @@ export const NotificationDropdown = () => {
           className="relative p-2 hover:bg-secondary rounded-lg transition-colors"
           aria-label="Notifications"
         >
-          <Bell className="w-8 h-8 text-muted-foreground hover:transition-colors" />
+          <Bell className="size-6 lg:size-8 text-muted-foreground hover:transition-colors" />
           {unreadCount > 0 && (
             <Badge className="absolute -top-1 -right-1 h-5 min-w-5 px-1 text-[14px] font-bold flex items-center justify-center bg-primary text-primary-foreground border-none">
               {unreadCount}
@@ -41,7 +41,7 @@ export const NotificationDropdown = () => {
       <PopoverContent
         align="end"
         sideOffset={8}
-        className="relative w-96 p-0 bg-card border-border rounded-xl shadow-2xl"
+        className="relative w-96 max-w-[calc(100vw-1rem)] p-0 bg-card border-border rounded-xl shadow-2xl"
       >
         {/* 🔥 Deleting Overlay with Animation */}
         <AnimatePresence>
@@ -82,7 +82,7 @@ export const NotificationDropdown = () => {
         </div>
 
         {/* Notification List */}
-        <ScrollArea className="h-100">
+        <ScrollArea className="h-100 max-h-[55dvh]">
           {notifications.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-75 text-center px-6">
               <BellOff className="h-12 w-12 text-muted-foreground animate-pulse" />

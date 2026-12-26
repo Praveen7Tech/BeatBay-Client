@@ -34,10 +34,10 @@ export const AddSongDialog = ({ isOpen, onClose }: AddSongDialogProps) => {
 
   return (
     <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-      <div className="bg-card rounded-lg w-full max-w-2xl max-h-[80vh] flex flex-col">
+      <div className="bg-card rounded-lg w-full max-w-2xl max-h-[85dvh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-border">
-          <h2 className="text-2xl font-bold text-foreground">Add Songs to Playlist</h2>
+          <h2 className="text-lg sm:text-2xl font-bold text-foreground">Add Songs to Playlist</h2>
           <button
             onClick={onClose}
             className="w-10 h-10 rounded-full hover:bg-surface flex items-center justify-center transition-colors"
@@ -69,7 +69,7 @@ export const AddSongDialog = ({ isOpen, onClose }: AddSongDialogProps) => {
               {filteredSongs.map((song) => (
                 <div
                   key={song.id}
-                  className="flex items-center gap-4 p-3 rounded-lg hover:bg-surface transition-colors group"
+                  className="flex items-center gap-2 sm:gap-4 p-1 sm:p-3 rounded-lg hover:bg-surface transition-colors group"
                 >
                   <img
                     src={song.coverImage}
