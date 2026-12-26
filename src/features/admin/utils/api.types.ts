@@ -215,3 +215,20 @@ export interface AdminPayoutPagination {
   limit: number;
   totalPages: number;
 }
+
+export interface AdminAlbumCardData {
+  id: string;
+  title: string;
+  artistName: string;
+  coverImageUrl: string;
+  trackCount: number;
+  totalStreams: string;
+  isActive: boolean
+  genre?: string;
+}
+
+export interface AdminAlbumDetails extends AdminAlbumCardData {
+  createdAt: string;
+  description: string;
+  songs: AdminAlbumCardData[];
+}

@@ -42,8 +42,8 @@ export const useAddSongToPlaylist = () => {
         toast.success(data.message)
         queryClient.invalidateQueries({ queryKey: ["playlist"] });
       },
-      onError: (error:any) =>{
-        if(error.status === 409){
+      onError: (error) =>{
+        if ("status" in error && error.status === 409){
           toast.error(error.message)
         }else{
           toast.error("Failed to add song")

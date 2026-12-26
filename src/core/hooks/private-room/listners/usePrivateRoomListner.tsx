@@ -16,7 +16,7 @@ export const usePrivateRoomListners = () => {
     if (!user?.id) return;
 
     const restoreRoomState = (roomData: PrivateRoomState) => {
-      roomData && dispatch(setPrivateRoom(roomData));
+      if (roomData) dispatch(setPrivateRoom(roomData));
     };
 
     const handleRoomDeleted = () => {
@@ -74,7 +74,7 @@ export const usePrivateRoomListners = () => {
       socket.off("queue_updated", queueUpdation);
       socket.off("song_removed", songRemove)
     };
-  }, [user?.id,dispatch]);
+  }, [user?.id, dispatch, navigate]);
 
   
 };

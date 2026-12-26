@@ -90,5 +90,5 @@ export const useFriendsActivityListeners = () => {
             socket.off("notification_recieved", handleNotification);
             socket.off("update_notifications", handleFullNotifications)
         };
-        }, [user?.id]);
+        }, [user?.id, dispatch, navigate, toast]);
     };

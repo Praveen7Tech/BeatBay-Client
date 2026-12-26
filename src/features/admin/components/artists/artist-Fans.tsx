@@ -6,7 +6,7 @@ import { Music, ChevronLeft, ChevronRight, User } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Pagination } from "../common/Pagination"
 
-export const fans = [
+const fans = [
   {
     _id: "fan001",
     name: "Rahul Mehta",

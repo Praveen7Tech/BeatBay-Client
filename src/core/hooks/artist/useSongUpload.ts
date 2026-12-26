@@ -1,6 +1,6 @@
 import { SongUploadData, UploadSongSchema } from "@/features/artist/schema-validator/upLoadSong.Schema";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -92,7 +92,7 @@ export const useSongUpload = (isEdit: boolean) => {
   };
 
   // set initial song details to the fields
-  const setInitialFormData = (song: ArtistSongDetails) => {
+  const setInitialFormData = useCallback((song: ArtistSongDetails) => {
     setValue("title", song.title);
     setValue("description", song.description);
     setValue("genre", song.genre);
@@ -105,14 +105,14 @@ export const useSongUpload = (isEdit: boolean) => {
     setCoverPreview(song.coverImageUrl);
     setTrackFileName(song.audioUrl);
     setLrcFileName(song.lyricsUrl);
-  };
+  }, [setValue]);
 
  // update the initial song details when edit song
   useEffect(() => {
     if (initialSongData) {
       setInitialFormData(initialSongData);
     }
-  }, [initialSongData]);
+  }, [initialSongData, setInitialFormData]);
 
   // change the cover image when file change
   useEffect(() => {

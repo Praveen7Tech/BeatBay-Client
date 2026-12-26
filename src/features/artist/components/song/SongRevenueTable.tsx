@@ -17,7 +17,6 @@ interface RevenueResponse {
   lifetimeRevenue: number;
   thisYearRevenue: number;
   monthlyChart: MonthlyRevenue[];
-  payouts: any[];
 }
 
 const currentYear = new Date().getFullYear();
@@ -130,8 +129,12 @@ console.log("hh ", monthlyData)
   );
 };
 
-const CustomTooltip = ({ active, payload, label }: any) => {
-  if (active && payload?.length) {
+const CustomTooltip = ({ active, payload, label }: {
+  active?: boolean;
+  payload?: readonly { value?: number | string }[];
+  label?: string | number;
+}) => {
+  if (active && payload?.[0]?.value != null) {
     return (
       <div className="bg-[#282828] rounded-lg px-4 py-3 shadow-xl">
         <p className="text-[#a7a7a7] text-xs mb-1">

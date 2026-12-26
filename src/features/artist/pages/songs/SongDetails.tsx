@@ -45,14 +45,14 @@ export default function ArtistSongDetail() {
           />
           <SongStatsCard
             title="Total Streams"
-            value={song?.totalPlays!}
+            value={song?.totalPlays ?? "0"}
             change="12.5%"
             isPositive={true}
             icon={Play}
           />
           <SongStatsCard
             title="Saves"
-            value={song?.likes!}
+            value={song?.likes ?? "0"}
             change="15.7%"
             isPositive={true}
             icon={Heart}

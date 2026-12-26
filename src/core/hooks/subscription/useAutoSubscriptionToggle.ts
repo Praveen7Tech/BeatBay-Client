@@ -18,7 +18,10 @@ export const useAutoSubscriptionToggle = (userId: string, isPremium:boolean) => 
 
     // handle auto subscription toggle
     const { mutate: toggleAutoRenew, isPending: isToggling } = useMutation({
-        mutationFn: (autoRenew: boolean) =>  userApi.autoSubscriptionToggle(plan?.subscriptionId!, autoRenew),
+        mutationFn: async (autoRenew: boolean) => {
+            if (!plan?.subscriptionId) throw new Error("Subscription unavailable");
+            return userApi.autoSubscriptionToggle(plan.subscriptionId, autoRenew);
+        },
 
         onMutate: async(newValue)=>{
             await queryClient.cancelQueries({queryKey: ["subscription", userId]})
@@ -34,8 +37,7 @@ export const useAutoSubscriptionToggle = (userId: string, isPremium:boolean) => 
         onSuccess: (_, autoRenew) => {
             toast.success(autoRenew ? "Auto-renewal enabled" : "Auto-renewal disabled");
         },
-        onError: (err,newValue, context) => {
-            newValue
+        onError: (err, _newValue, context) => {
             queryClient.setQueryData(["subscription", userId], context?.previousData)
             toast.error(err.message || "Failed to update payment settings");
         },

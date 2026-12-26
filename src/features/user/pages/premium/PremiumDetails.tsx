@@ -29,45 +29,43 @@ const PremiumDetails = () => {
   const {handleUpgradeSubscription } = useSubscription()
 
   if(isLoading || isLoadingHistory) return <SpinnerCustom/>
-  
+
+  if (!hasPremium) return <NoPremium paymentHistory={paymentHistory ?? []} />;
+  if (!plan) return <p role="alert">Unable to load your subscription.</p>;
+
   const handleCancelSubscription = () => {
-     cancelSubscription(plan?.subscriptionId!)
+     cancelSubscription(plan.subscriptionId)
      setShowCancelDialog(false);
   };
- 
+
   const hasPaymentHistory = (paymentHistory ?? []).length > 0;
   const plans = getPlansForUser("feature")
   const monthlyPlan = plans.find(p => p.name === plan?.planName);
-
-  // Fallback UI for non-premium users
-  if (!hasPremium) {
-    return <NoPremium paymentHistory={paymentHistory!}/>
-  }
 
   return (
     <div className="min-h-screen p-6 md:p-10">
       <div className="max-w-5xl mx-auto">
         <PremiumHeader/>
-        <div className="grid md:grid-cols-2 gap-6">
-          <CurrentPlanCard plan={plan!} upgradePlan={handleUpgradeSubscription}/>
-          <PaymentSettingsCard 
-             autoRenew={plan?.autoReniewEnable!} 
-             billingDate={plan?.nextBillingDate!} 
-             isToggling={isToggling} 
-             setShowCancelDialog={setShowCancelDialog} 
+        <div className="grid @3xl:grid-cols-2 gap-6">
+          <CurrentPlanCard plan={plan} upgradePlan={handleUpgradeSubscription}/>
+          <PaymentSettingsCard
+             autoRenew={plan.autoReniewEnable}
+             billingDate={plan.nextBillingDate}
+             isToggling={isToggling}
+             setShowCancelDialog={setShowCancelDialog}
              toggleAutoRenew={toggleAutoRenew}
           />
           <PremiumFeaturesCard features={monthlyPlan?.features}/>
-          <PaymentHistoryCard 
-             hasPaymentHistory={hasPaymentHistory} 
-             paymentHistory={paymentHistory!}
+          <PaymentHistoryCard
+             hasPaymentHistory={hasPaymentHistory}
+             paymentHistory={paymentHistory ?? []}
           />
         </div>
       </div>
-      <CancelSubscriptionDialog 
-         billingDate={plan?.nextBillingDate!} 
-         handleCancelSubscription={handleCancelSubscription} 
-         setShowCancelDialog={setShowCancelDialog} 
+      <CancelSubscriptionDialog
+         billingDate={plan.nextBillingDate}
+         handleCancelSubscription={handleCancelSubscription}
+         setShowCancelDialog={setShowCancelDialog}
          showCancelDialog={showCancelDialog}
       />
     </div>

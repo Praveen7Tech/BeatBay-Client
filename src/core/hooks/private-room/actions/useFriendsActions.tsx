@@ -18,7 +18,7 @@ export const useFriendActions = () => {
 
         dispatch(setInviteState({ friendId, state: "pending" }));
         //navigate("/private-room")
-    }, [user?.id]);
+    }, [user, dispatch]);
 
     const acceptInvite = useCallback((hostId: string) => {
         if (!user?.id) return;
@@ -32,7 +32,7 @@ export const useFriendActions = () => {
             },
         });
         //navigate("/private-room")
-    }, [user?.id]);
+    }, [user]);
 
     const rejectInvite = useCallback((hostId: string) => {
         if (!user?.id) return;
@@ -43,7 +43,7 @@ export const useFriendActions = () => {
         });
 
         dispatch(setInviteState({ friendId: hostId, state: "connected" }));
-    }, [user?.id]);
+    }, [user, dispatch]);
 
   return { sendInvite, acceptInvite, rejectInvite };
 };

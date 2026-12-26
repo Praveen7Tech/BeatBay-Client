@@ -2,14 +2,14 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { ArtistProfileResponse, UserDataResponse } from "../../utils/api.types";
 
 interface ArtistData {
-  songs?: any[];
-  albums?: any[];
+  songs?: unknown[];
+  albums?: unknown[];
 }
 
 interface UserData {
   followingCount?: number;
   followersCount: number
-  playLists?: any[];
+  playLists?: unknown[];
 }
 
 interface StatisticsCardProps {

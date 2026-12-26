@@ -1,3 +1,4 @@
+import type { AdminAlbumCardData, AdminAlbumDetails } from "../utils/api.types";
 import { API_ROUTE_ADMIN } from "@/core/api/apiRoutes"
 import { axiosInstance } from "@/core/api/axios"
 import { AdminPayoutPagination, AdminRevenueChartItem, AdminRevenueDashboard, ArtistProfileResponse, ArtistsTableResponse, DashBordResponse, DemographicsResponse, EntityBreakDownResponse, SongResponse, UserDataResponse, UsersTableResponse } from "../utils/api.types"
@@ -70,13 +71,17 @@ export const adminApi = {
     },
 
     getAllAlbums: async (params: { page: number; limit: number; search?: string; status?: string; sort?: string; }) => {
-      const response = await axiosInstance.get(API_ROUTE_ADMIN.GET_ALBUMS, { params });
+      const response = await axiosInstance.get<{
+        albums: AdminAlbumCardData[];
+        totalPages: number;
+        totalCount: number;
+      }>(API_ROUTE_ADMIN.GET_ALBUMS, { params });
       return response.data; 
     },
 
     getAlbumDetails: async (id: string) => {
       const path = API_ROUTE_ADMIN.GET_ALBUM_BYID.replace(':id', id);
-      const response = await axiosInstance.get(path);
+      const response = await axiosInstance.get<{ data: AdminAlbumDetails }>(path);
       return response.data.data; 
     },
 

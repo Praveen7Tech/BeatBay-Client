@@ -29,8 +29,8 @@ export function EditPassword({ onCancel }: EditPasswordProps) {
     try {
         await handleChange(data)
         onCancel()
-    } catch (error:any) {
-        if(error.message === "incorrect"){
+    } catch (error) {
+        if (error instanceof Error && error.message === "incorrect"){
             setError("currentPassword", {message:"Incorrect current password"})
         }
     }

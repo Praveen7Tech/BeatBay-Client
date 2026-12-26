@@ -9,7 +9,7 @@ export const useSongActions = ( context: Context, options?: { albumId?: string; 
     const { mutate: toggleLike } = useToggleLikesMutation(context, options?.albumId);
 
     const addSongMutation = useAddSongToPlaylist();
-    const removeSongMutation = options?.playlistId ? useRemoveFromPlayList(options.playlistId) : null;
+    const removeSongMutation = useRemoveFromPlayList(options?.playlistId ?? "");
 
     const handleLike = (songId: string) => toggleLike(songId);
 
@@ -20,7 +20,7 @@ export const useSongActions = ( context: Context, options?: { albumId?: string; 
     };
 
     const handleRemoveFromPlaylist = (songId: string) => {
-        removeSongMutation?.mutate(songId);
+        if (options?.playlistId) removeSongMutation.mutate(songId);
     };
 
     return {
@@ -28,6 +28,6 @@ export const useSongActions = ( context: Context, options?: { albumId?: string; 
         handleAddToPlaylist,
         handleRemoveFromPlaylist,
         isAdding: addSongMutation.isPending,
-        isRemoving: removeSongMutation?.isPending,
+        isRemoving: removeSongMutation.isPending,
     };
 };

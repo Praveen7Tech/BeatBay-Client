@@ -8,16 +8,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export interface AdminAlbumCardData {
-  id: string;
-  title: string;
-  artistName: string;
-  coverImageUrl: string;
-  trackCount: number;
-  totalStreams: string;
-  isActive: boolean
-  genre?: string;
-}
+import type { AdminAlbumCardData } from "../../utils/api.types";
 
 interface AdminAlbumCardProps {
   album: AdminAlbumCardData;

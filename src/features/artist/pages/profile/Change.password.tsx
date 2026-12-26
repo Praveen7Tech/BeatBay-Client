@@ -28,8 +28,8 @@ const EditPassword = ()=> {
       try {
           await handleChange(data)
           navigate('/artist/profile')
-      } catch (error:any) {
-          if(error.message === "incorrect"){
+      } catch (error) {
+          if (error instanceof Error && error.message === "incorrect"){
               setError("currentPassword", {message:"Incorrect current password"})
           }
       }
