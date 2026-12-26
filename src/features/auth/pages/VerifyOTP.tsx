@@ -12,7 +12,7 @@ export default function VerifyOTPPage() {
 
   useEffect(() => {
     if (!isAuthenticated) {
-      navigate('/', { replace: true }); 
+      navigate('/signup', { replace: true });
     }
   }, [isAuthenticated, navigate])
 

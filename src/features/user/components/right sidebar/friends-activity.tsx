@@ -17,17 +17,16 @@ const FriendsActivity = ({ inRoom = false }: { inRoom?: boolean }) => {
   //useFriendsActivityListeners();
   const { sendInvite, acceptInvite, rejectInvite } = useFriendActions();
 
-  // Status Weighting Logic
-  const statusWeight: Record<string, number> = {
-    connected: 0, // Top: Listening together
-    recieved: 1,  // Next: Action needed
-    none: 2,      // Next: Online & Available
-    pending: 3,   // Next: Waiting for them
-    offline: 4,   // Bottom: Offline
-  };
-
   // 2. MEMOIZED SORTING: Re-sorts automatically when inviteState changes via Sockets
   const sortedFriends = useMemo(() => {
+    // Status Weighting Logic
+    const statusWeight: Record<string, number> = {
+      connected: 0, // Top: Listening together
+      recieved: 1,  // Next: Action needed
+      none: 2,      // Next: Online & Available
+      pending: 3,   // Next: Waiting for them
+      offline: 4,   // Bottom: Offline
+    };
     if (!friends?.friends) return [];
 
     return [...friends.friends].sort((a, b) => {

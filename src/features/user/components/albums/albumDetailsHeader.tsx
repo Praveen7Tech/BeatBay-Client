@@ -20,15 +20,15 @@ export const AlbumDetailHeader = ({
 }: AlbumDetailHeaderProps) => {
 
   return (
-    <div className="bg-linear-to-b from-primary/40 to-transparent p-8">
-      <div className="flex flex-col lg:flex-row gap-8 items-end ">
+    <div className="bg-linear-to-b from-primary/40 to-transparent p-4 @lg:p-8">
+      <div className="flex flex-col @xl:flex-row gap-8 items-center ">
         <img
           src={coverImageUrl}
           alt={title}
           className="w-48 h-48 rounded-lg shadow-2xl object-cover"
         />
         
-        <div className="flex-1 mb-4">
+        <div className="min-w-0 flex-1 mb-4">
           <div className="flex items-center gap-2 mb-3">
             <div className="w-5 h-5 rounded-sm bg-[#282828] flex items-center justify-center">
               <svg width="12" height="12" viewBox="0 0 16 16" fill="white">
@@ -37,9 +37,9 @@ export const AlbumDetailHeader = ({
             </div>
             <span className="text-sm text-white uppercase tracking-wider font-medium">Album</span>
           </div>
-          <h1 className="text-7xl font-bold mb-6 text-white leading-tight">{title}</h1>
+          <h1 className="text-3xl @lg:text-5xl @4xl:text-7xl wrap-anywhere font-bold mb-6 text-white leading-tight">{title}</h1>
           
-          <div className="flex items-center gap-2 text-sm">
+          <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className="font-semibold text-white">{artist}</span>
             <span className="text-spotify-secondary">•</span>
             <span className="text-spotify-secondary">{totalTracks} songs</span>

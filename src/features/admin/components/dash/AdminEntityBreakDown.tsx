@@ -22,7 +22,7 @@ interface BreakdownCardProps {
   data: EntityBreakdownData[];
 }
 
-export const mapEntityBreakdown = ( items: BackendEntityItem[] = []): EntityBreakdownData[] => {
+const mapEntityBreakdown = ( items: BackendEntityItem[] = []): EntityBreakdownData[] => {
   return items.map(item => ({
     name: item.label,
     value: item.count,

@@ -141,7 +141,7 @@ const AdminAlbumDetail = () => {
             <h2 className="text-xl font-semibold text-foreground">Featured Songs</h2>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-            {album.songs.map((song:any) => (
+            {album.songs.map((song) => (
               <AdminAlbumCard key={song.id} album={song} type="song" showActions={false} />
             ))}
           </div>

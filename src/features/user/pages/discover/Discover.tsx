@@ -9,7 +9,7 @@ import { FollowingCard } from "../../components/following/FollowingCard";
 import { SpinnerCustom } from "@/components/ui/spinner";
 import { useSearch } from "@/core/hooks/Search/useDiscoverSearch";
 import SearchEmptyState from "./EmptyResult";
-import { usePlayer } from "@/core/context/AudioProvider";
+import { usePlayer } from "@/core/context/usePlayer";
 
 const filters = ["All", "Songs", "Albums", "Artists", "Profiles"];
 
@@ -49,7 +49,7 @@ const Discover = () => {
     !hasResults && searchQueryRedux.trim().length > 0;
 
   return (
-    <div className="min-h-screen p-6">
+    <div className="min-h-full p-3 @lg:p-6">
       {shouldShowGlobalEmpty && <SearchEmptyState />}
 
       {!shouldShowGlobalEmpty && (
@@ -75,7 +75,7 @@ const Discover = () => {
           {activeFilter === "All" && (
             <>
               {(topResult || songs.length > 0) && (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8 items-stretch">
+                <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-6 mb-8 items-stretch">
                   {topResult && (
                     <TopResultCard
                       topResult={topResult}
@@ -95,11 +95,11 @@ const Discover = () => {
               )}
 
               {albums.length > 0 && (
-                <div className="px-8 py-8">
+                <div className="@2xl:px-8 py-5">
                   <h2 className="text-2xl font-bold mb-6 text-foreground">
                     Albums
                   </h2>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                  <div className="grid grid-cols-2 @md:grid-cols-3 @2xl:grid-cols-4 @4xl:grid-cols-5 gap-4">
                     {albums.map((album) => (
                       <Link key={album.id} to={`/album/${album.id}`}>
                         <AlbumCard {...album} type="album" />
@@ -110,11 +110,11 @@ const Discover = () => {
               )}
 
               {artists.length > 0 && (
-                <div className="px-8 py-8">
+                <div className="@2xl:px-8 py-5">
                   <h2 className="text-2xl font-bold text-white mb-4">
                     Artists
                   </h2>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                  <div className="grid grid-cols-2 @md:grid-cols-3 @2xl:grid-cols-4 @4xl:grid-cols-5 gap-4">
                     {artists.map((artist) => (
                       <FollowingCard key={artist.id} {...artist} role="artist" />
                     ))}
@@ -123,11 +123,11 @@ const Discover = () => {
               )}
 
               {users.length > 0 && (
-                <div className="px-8 py-8">
+                <div className="@2xl:px-8 py-5">
                   <h2 className="text-2xl font-bold text-white mb-4">
                     Users
                   </h2>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                  <div className="grid grid-cols-2 @md:grid-cols-3 @2xl:grid-cols-4 @4xl:grid-cols-5 gap-4">
                     {users.map((user) => (
                       <FollowingCard key={user.id} {...user} role="user" />
                     ))}
@@ -143,7 +143,7 @@ const Discover = () => {
               {!topResult && songs.length === 0 ? (
                 <SearchEmptyState />
               ) : (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-6">
                   {topResult && (
                     <TopResultCard
                       topResult={topResult}
@@ -170,7 +170,7 @@ const Discover = () => {
               {albums.length === 0 ? (
                 <SearchEmptyState />
               ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 p-8">
+                <div className="grid grid-cols-2 @md:grid-cols-3 @2xl:grid-cols-4 @4xl:grid-cols-5 gap-4 @2xl:p-8">
                   {albums.map((album) => (
                     <Link key={album.id} to={`/album/${album.id}`}>
                       <AlbumCard {...album} type="album" />
@@ -187,7 +187,7 @@ const Discover = () => {
               {artists.length === 0 ? (
                 <SearchEmptyState />
               ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 p-7">
+                <div className="grid grid-cols-2 @md:grid-cols-3 @2xl:grid-cols-4 @4xl:grid-cols-5 gap-4 @2xl:p-7">
                   {artists.map((artist) => (
                     <FollowingCard key={artist.id} {...artist} role="artist" />
                   ))}
@@ -202,7 +202,7 @@ const Discover = () => {
               {users.length === 0 ? (
                 <SearchEmptyState />
               ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 p-7">
+                <div className="grid grid-cols-2 @md:grid-cols-3 @2xl:grid-cols-4 @4xl:grid-cols-5 gap-4 @2xl:p-7">
                   {users.map((user) => (
                     <FollowingCard key={user.id} {...user} role="user" />
                   ))}

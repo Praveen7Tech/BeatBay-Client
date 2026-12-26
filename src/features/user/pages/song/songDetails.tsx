@@ -6,7 +6,7 @@ import { SongTable } from "@/core/components/song/SongTable";
 import { SpinnerCustom } from "@/components/ui/spinner";
 import { useFetchsongById } from "@/core/hooks/api/useFetchHooks";
 import { useSongActions } from "@/core/hooks/song/useSongActions";
-import { usePlayer } from "@/core/context/AudioProvider";
+import { usePlayer } from "@/core/context/usePlayer";
 import { PremiumGuardLyrics } from "../../components/song/LyricsPremiumGuard";
 import { useSelector } from "react-redux";
 import { RootState } from "@/core/store/store";
@@ -64,7 +64,7 @@ export default function SongDetail() {
           addToPlaylist={handleAddToPlaylist}
         />
 
-        <div className="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="mt-8 grid grid-cols-1 @3xl:grid-cols-2 gap-8">
           <Link to={`/artist/${song.artist.id}`}>
             <ArtistSection artist={song.artist} />
           </Link>

@@ -1,4 +1,5 @@
-import {createContext,useCallback,useContext,useEffect,useLayoutEffect,useRef,useState,} from "react";
+import { MusicPlayerContext } from "./usePlayer";
+import {useCallback,useEffect,useLayoutEffect,useRef,useState,} from "react";
 import { useAudioEngine } from "../hooks/song/useAudioEngine";
 import { SongDetails } from "@/features/user/utils/api.types";
 import { userApi } from "@/features/user/services/userApi";
@@ -7,29 +8,9 @@ import { useStore } from "react-redux";
 import { notifyPlaybackLocked } from "../utils/playbackLock";
 import { RootState } from "../store/store";
 
-interface MusicPlayerContextType {
-  currentSong: SongDetails | null;
-  isPlaying: boolean;
-  currentTime: number;
-  duration: number;
-  volume: number;
-  isRepeating: boolean;
-  playPause: () => void;
-  seekTime: (time: number) => void;
-  setVolume: (volume: number) => void;
-  skipForward: () => void;
-  skipBackward: () => void;
-  startPlayback: (songs: SongDetails[],contextId: string, startIndex?: number) => void;
-  toggleRepeat: () => void;
-  currentContextId: string | null;
-}
-
-const MusicPlayerContext = createContext<MusicPlayerContextType | undefined>(
-  undefined,
-);
-
 export const AudioPlayerProviderNew = ({ children,}: { children: React.ReactNode;}) => {
   const engine = useAudioEngine();
+  const { loadAndPlay } = engine;
   
   const [playlist, setPlaylist] = useState<SongDetails[]>([]);
   const [currentIndex, setCurrentIndex] = useState(-1);
@@ -84,7 +65,7 @@ export const AudioPlayerProviderNew = ({ children,}: { children: React.ReactNode
         setPlaylist(newQueue);
         setCurrentIndex(0);
 
-        await engine.loadAndPlay(
+        await loadAndPlay(
           newQueue[0].audioUrl,
           session.currentTime
         );
@@ -95,7 +76,7 @@ export const AudioPlayerProviderNew = ({ children,}: { children: React.ReactNode
 
     hydratePlayer();
     return () => { disposed = true; };
-  }, [roomActive]);
+  }, [roomActive, loadAndPlay]);
 
   // UPDATE LOCAL STORAGE TO TRACK LASP PLAYED SONG AND TIME
   useEffect(()=>{
@@ -105,7 +86,7 @@ export const AudioPlayerProviderNew = ({ children,}: { children: React.ReactNode
         currentTime: engine.currentTime
       })
     }
-  },[engine.currentTime])
+  },[currentSong, engine.currentTime])
 
   //  REVENUE TRACKING
   useEffect(() => {
@@ -126,11 +107,21 @@ export const AudioPlayerProviderNew = ({ children,}: { children: React.ReactNode
     }, 1000);
 
     return () => clearInterval(tracker);
-  }, [currentSong?.id, engine.isPlaying]);
+  }, [currentSong, engine.isPlaying]);
 
   useEffect(() => {
     engine.setLoop(isRepeating);
   }, [isRepeating, engine]);
+
+  const skip = useCallback((direction: number) => {
+    if (blocked() || !playlist.length) return;
+    const nextIndex = (currentIndex + direction + playlist.length) % playlist.length;
+    setCurrentIndex(nextIndex);
+    void loadAndPlay(playlist[nextIndex].audioUrl, 0);
+  }, [blocked, currentIndex, playlist, loadAndPlay]);
+
+  const skipForward = useCallback(() => skip(1), [skip]);
+  const skipBackward = useCallback(() => skip(-1), [skip]);
 
   //  AUTO-ADVANCE (Only if not repeating)
   useEffect(() => {
@@ -139,17 +130,7 @@ export const AudioPlayerProviderNew = ({ children,}: { children: React.ReactNode
     };
     engine.audio.addEventListener("ended", handleEnded);
     return () => engine.audio.removeEventListener("ended", handleEnded);
-  }, [currentIndex, playlist, isRepeating]);
-
-  const skip = useCallback((direction: number) => {
-    if (blocked() || !playlist.length) return;
-    const nextIndex = (currentIndex + direction + playlist.length) % playlist.length;
-    setCurrentIndex(nextIndex);
-    void engine.loadAndPlay(playlist[nextIndex].audioUrl, 0);
-  }, [blocked, currentIndex, playlist, engine.loadAndPlay]);
-
-  const skipForward = useCallback(() => skip(1), [skip]);
-  const skipBackward = useCallback(() => skip(-1), [skip]);
+  }, [engine.audio, isRepeating, roomActive, skipForward]);
 
   const toggleRepeat = useCallback(() => {
     if (!blocked()) setIsRepeating((p) => !p);
@@ -181,7 +162,7 @@ export const AudioPlayerProviderNew = ({ children,}: { children: React.ReactNode
     setPlaylist(songs)
     setCurrentIndex(idx)
     setCurrentContextId(contextId)
-    await engine.loadAndPlay(songs[idx].audioUrl,0)
+    await loadAndPlay(songs[idx].audioUrl,0)
   }
 
   return (
@@ -206,11 +187,4 @@ export const AudioPlayerProviderNew = ({ children,}: { children: React.ReactNode
       {children}
     </MusicPlayerContext.Provider>
   );
-};
-
-export const usePlayer = () => {
-  const context = useContext(MusicPlayerContext);
-  if (!context)
-    throw new Error("usePlayer must be used within AudioPlayerProvider");
-  return context;
 };

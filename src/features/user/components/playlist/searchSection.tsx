@@ -117,12 +117,12 @@ export const PlaylistSearchSection = ({
                 </div>
 
 
-                <span className="text-spotify-secondary text-sm mr-4">{formatTime(Number(song.duration))}</span>
+                <span className="text-spotify-secondary text-sm sm:mr-4">{formatTime(Number(song.duration))}</span>
 
                 <button
                   onClick={() => addSong(song.id)}
                   disabled={isAddingSong}
-                  className={heading ? "rounded-full border border-[#535353] px-3 py-1 text-xs hover:border-white" : "px-6 py-1.5 rounded-full border border-[#535353] text-white text-sm font-medium hover:border-white hover:scale-105 transition-all opacity-0 group-hover:opacity-100 disabled:opacity-60"}
+                  className={heading ? "rounded-full border border-[#535353] px-3 py-1 text-xs hover:border-white" : "px-2 sm:px-6 py-1.5 rounded-full border border-[#535353] text-white text-sm font-medium hover:border-white hover:scale-105 transition-all opacity-0 group-hover:opacity-100 disabled:opacity-60"}
                 >
                   {isAddingSong ? "Adding..." : "Add"}
                 </button>

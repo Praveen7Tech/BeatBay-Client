@@ -20,7 +20,7 @@ export const useSubscription = () => {
             if (res.url) {
                 window.location.href = res.url;
             }
-        } catch (error) {
+        } catch {
             console.error("Subscription failed");
         } finally {
             setIsProcessing(false);
@@ -33,7 +33,7 @@ export const useSubscription = () => {
             if (data.url) {
                 window.location.href = data.url;
             }
-        } catch (error) {
+        } catch {
             console.error("Upgrade failed");
         }
     };

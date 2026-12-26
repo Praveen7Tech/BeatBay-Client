@@ -1,3 +1,4 @@
+import { useGuestPrompt } from "@/features/user/hooks/useGuestPrompt";
 import { useState } from "react";
 import { Home, Search, Plus, Heart, ChevronLeft, ChevronRight, Play, Music, User } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
@@ -12,33 +13,35 @@ const mainItems = [
 ];
 
 export function Sidebar() {
+  const prompt = useGuestPrompt();
   const [isOpen, setIsOpen] = useState(true);
 
   // fetch playlist and folowerss
-  const {data: playlistsData, isLoading, isError, error} = useUserPlayLists()
-  const { data: followers, isLoading: follow, isError:followError, } = useUserFollowing(1, 6)
+  const {data: playlistsData, isLoading, isError, error} = useUserPlayLists(undefined, undefined, { enabled: !prompt })
+  const { data: followers, isLoading: follow, isError:followError, } = useUserFollowing(1, 6, !prompt)
   // create PlayList hook
   const createPlayList = useCreatePlayList()
   const HandleCreatePlayList = ()=>{
+    if (prompt) return prompt("playlist");
     createPlayList.mutate()
   }
 
-  if(isLoading || follow){
+  if(!prompt && (isLoading || follow)){
     return <SidebarShimmer/>
   }
-  if(isError || followError){
+  if(!prompt && (isError || followError)){
     return <p>{error?.message }</p>
   }
 
-  const playlists = playlistsData?.playlists
-  const artists = followers?.docs.filter((f:FollowingResponse)=> f.role === "artist")
+  const playlists = !prompt && playlistsData?.playlists
+  const artists = prompt ? undefined : followers?.docs.filter((f:FollowingResponse)=> f.role === "artist")
 
   return (
     <aside className={`${isOpen ? "w-72" : "w-24"} h-full bg-spotify-dark border border-[#2a2a2a] rounded-xl transition-all duration-300 flex flex-col relative`}>
       {/* Toggle Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="absolute -right-3 top-6 z-20 h-6 w-6 rounded-full bg-sidebar border border-sidebar-border flex items-center justify-center hover:bg-sidebar-accent transition-colors"
+        className="hidden lg:flex absolute -right-3 top-6 z-20 h-6 w-6 rounded-full bg-sidebar border border-sidebar-border items-center justify-center hover:bg-sidebar-accent transition-colors"
       >
         {isOpen ? <ChevronLeft className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
       </button>
@@ -48,7 +51,7 @@ export function Sidebar() {
         {mainItems.map((item) => (
           <NavLink
             key={item.title}
-            to={item.url}
+            to={prompt && item.title === "Browse" ? "/browse" : item.url}
             end
             className="flex items-center gap-4 px-3 py-2 rounded-md text-sidebar-foreground hover:bg-sidebar-accent transition-all"
             activeClassName="bg-sidebar-accent text-white font-semibold"
@@ -60,11 +63,12 @@ export function Sidebar() {
       </nav>
 
       {/* Library */}
-      <div className="px-4 space-y-3 overflow-hidden">
+      <div className="px-4 space-y-3 overflow-y-auto scrollbar-hide">
 
          {/* Liked Songs */}
         <NavLink
           to="/liked-songs"
+          onClick={prompt ? (event) => { event.preventDefault(); prompt("like"); } : undefined}
           className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-sidebar-accent transition-colors"
           activeClassName="bg-sidebar-accent text-white"
         >
@@ -75,9 +79,11 @@ export function Sidebar() {
         </NavLink>
 
         {/* Create Playlist */}
-        <div
-        onClick={HandleCreatePlayList}
-          className={`flex items-center gap-3 px-3 py-2 rounded-md hover:bg-sidebar-accent cursor-pointer transition-colors ${
+        <button
+          type="button"
+          aria-label="Create Playlist"
+          onClick={HandleCreatePlayList}
+          className={`w-full flex items-center gap-3 px-3 py-2 rounded-md hover:bg-sidebar-accent cursor-pointer transition-colors ${
             isOpen ? "justify-start" : "justify-center"
           }`}
         >
@@ -85,7 +91,7 @@ export function Sidebar() {
             <Plus className="h-4 w-4 text-white" />
           </div>
           {isOpen && <span className="text-sm text-sidebar-foreground">Create Playlist</span>}
-        </div>
+        </button>
 
        
         {/* Scrollable Playlists */}
@@ -162,7 +168,7 @@ export function Sidebar() {
           ) : (
             isOpen && (
               <div className="px-3 py-6 text-center text-xs text-zinc-400 rounded-lg border border-[#2a2a2a] animate-fadeIn">
-                No followed artists yet
+                {prompt ? <button onClick={() => prompt("follow")} className="font-semibold text-white hover:text-spotify-green">Follow artists</button> : "No followed artists yet"}
               </div>
             )
           )}

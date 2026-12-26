@@ -12,13 +12,13 @@ export function AlbumsSection({
   isFetching: boolean;
 }) {
   return (
-    <div className="px-8 py-8">
+    <div className="@2xl:px-8 py-5">
       <h2 className="text-2xl font-bold mb-6">Albums</h2>
 
       {isFetching ? (
         <SkeletonCard />
       ) : albums.length ? (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 @md:grid-cols-3 @2xl:grid-cols-4 @4xl:grid-cols-5 gap-4">
           {albums.map((album) => (
             <Link key={album.id} to={`/album/${album.id}`}>
               <AlbumCard {...album}/>

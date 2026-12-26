@@ -12,7 +12,7 @@ interface LikedSongsActionsProps {
 
 const LikedSongsActions = ({ searchQuery, setSearchQuery, onPlaySong, isPlaying }: LikedSongsActionsProps) => {
   return (
-    <div className="px-6 py-4 flex items-center gap-4 bg-background">
+    <div className="px-3 py-4 flex items-center gap-4 bg-background">
       <RoomGuard>
       <button 
       onClick={onPlaySong}
@@ -25,7 +25,7 @@ const LikedSongsActions = ({ searchQuery, setSearchQuery, onPlaySong, isPlaying 
             )}  
         </button>
         </RoomGuard>
-      <div className="ml-auto relative w-64">
+      <div className="ml-auto min-w-0 relative flex-1 max-w-64 [&_input]:w-full">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <Input
           placeholder="Search in Liked Songs"

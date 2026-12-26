@@ -1,5 +1,6 @@
 "use client";
 
+import type { Follow } from "../../utils/api.types";
 import { useUserFollowers, useUserFollowing, useUserProfileDetails } from "@/core/hooks/api/useFetchHooks";
 import { FollowingCard } from "../../components/following/FollowingCard"; 
 import { Pagination } from "../../components/pagination/pagination";
@@ -51,7 +52,7 @@ const isError = isOtherUserExist
 
  //////////////////////////
 
-    let list: any[] = [];
+    let list: Follow[] = [];
     let totalPages = 1;
 
     if (isOtherUserExist) {
@@ -78,13 +79,13 @@ const isError = isOtherUserExist
 
 
   return (
-    <div className="min-h-full p-6 flex flex-col">
+    <div className="min-h-full p-3 @lg:p-6 flex flex-col">
       <div className="max-w-7xl mx-auto w-full grow flex flex-col">
         <h1 className="text-white text-3xl font-bold mx-8 my-10 capitalize">
           {type}
         </h1>
         
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 @md:grid-cols-3 @2xl:grid-cols-4 @4xl:grid-cols-5 gap-3">
           {list.length > 0 ? ( 
             list.map((item) => ( 
               <FollowingCard

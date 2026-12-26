@@ -7,7 +7,7 @@ export function PlaylistsSection({ playlists,LinkPath }: { playlists: PlayList[]
   const hasPlaylists = playlists.length > 0;
 
   return (
-    <div className="px-8 py-8">
+    <div className="@2xl:px-8 py-5">
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-2xl font-bold mb-6">Playlists</h2>
         <Link to={LinkPath}>
@@ -18,7 +18,7 @@ export function PlaylistsSection({ playlists,LinkPath }: { playlists: PlayList[]
       </div>
 
       {hasPlaylists ? (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 @md:grid-cols-3 @2xl:grid-cols-4 @4xl:grid-cols-5 gap-4">
           {playlists.slice(0,5).map((pl) => (
             <PlaylistCard key={pl.id} {...pl} />
           ))}

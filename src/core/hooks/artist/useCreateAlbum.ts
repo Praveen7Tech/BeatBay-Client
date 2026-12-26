@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -33,7 +33,7 @@ export const useCreateAlbum = (isEdit: boolean) => {
   });
 
   // set Initial album data for editing
-  const setInitialFormData = (album: EditAlbumDetailsResponse) =>{
+  const setInitialFormData = useCallback((album: EditAlbumDetailsResponse) =>{
     setValue("title", album.title)
     setValue("description", album.description)
     setPreviewUrl(album.coverImageUrl)
@@ -42,14 +42,14 @@ export const useCreateAlbum = (isEdit: boolean) => {
     const ids = album.songs.map((al:InitialAlbumSongs)=> al.id)
     setValue("songIds", ids)
     setSelectedSongs(ids)
-  }
+  }, [setValue]);
 
   // trigger editing when edit mode active
   useEffect(()=>{
     if(InitialAlbumData){
       setInitialFormData(InitialAlbumData)
     }
-  },[InitialAlbumData, isEdit])
+  },[InitialAlbumData, isEdit, setInitialFormData])
 
   //  Song Fetching
   const { data: songs = [] } = useArtistSongs();

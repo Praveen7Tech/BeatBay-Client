@@ -45,7 +45,7 @@ export const artistApi ={
       return response.data
     },
 
-    updateSong: async (songId: string, data: UploadSongPayload): Promise<any> => {
+    updateSong: async (songId: string, data: UploadSongPayload): Promise<unknown> => {
         const response = await axiosInstance.put(`${API_ROUTE_ARTIST.EDIT_SONG}/${songId}`, data);
         return response.data;
     },

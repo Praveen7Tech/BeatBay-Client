@@ -11,13 +11,17 @@ const Toaster = () => {
   return (
     <Sonner
       position="bottom-center"
+      mobileOffset={{ left: 0, right: 0 }}
       theme="dark"
       className="toaster"
       toastOptions={{
         className:
-          "px-4 py-3 rounded-md shadow-lg border flex gap-3 items-center justify-center max-w-[310px] w-full",
+          "px-4 py-3 rounded-md shadow-lg border flex gap-3 items-center justify-center",
         style: {
           fontSize: "16px",
+          width: "min(310px, calc(100vw - 32px))",
+          insetInline: 0,
+          marginInline: "auto",
         },
       }}
       style={

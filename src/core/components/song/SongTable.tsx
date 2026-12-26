@@ -6,7 +6,8 @@ import { Link } from "react-router-dom";
 import { SongActionsMenu } from "../action-menu/SongActionMenu";
 
 export interface SongTableProps {
-  songs: SongDetails[]; 
+  songs: (Pick<SongDetails, "id" | "title" | "coverImageUrl"> &
+    Partial<Pick<SongDetails, "artist" | "artistName" | "duration" | "isLiked">>)[];
   title: string
   activeSongId?: string | undefined
   onLike?: (id: string) => void;
@@ -25,12 +26,12 @@ export const SongTable = ({ songs, title, activeSongId,onLike,showAction,showRem
       <h2 className="text-2xl font-bold  text-white">{title}</h2>
        {songs.length > 0 ? (
       <div className="bg-spotify-dark rounded-lg overflow-hidden">
-        <table className="w-full">
+        <table className="track-list w-full">
           <thead>
             <tr className="border-b border-[#282828]">
               <th className="text-left px-4 py-3 text-spotify-secondary text-sm font-medium w-12">#</th>
               <th className="px-4 py-3 text-left text-spotify-secondary text-sm">Title</th>
-             <th className="px-4 py-3 text-left text-spotify-secondary text-sm hidden lg:table-cell">
+             <th className="px-4 py-3 text-left text-spotify-secondary text-sm hidden @2xl:table-cell">
                 {/* Date Added */}
               </th>
               <th className="px-4 py-3 w-8"></th>
@@ -83,7 +84,7 @@ export const SongTable = ({ songs, title, activeSongId,onLike,showAction,showRem
                   </Link>
                 </td>
                 
-                 <td className="px-4 py-3 text-left hidden lg:table-cell">
+                 <td className="px-4 py-3 text-left hidden @2xl:table-cell">
                    <span className="text-spotify-secondary text-sm"></span>
                 </td>
                  
@@ -105,7 +106,7 @@ export const SongTable = ({ songs, title, activeSongId,onLike,showAction,showRem
                   </button>
                 </td>
                 <td className="px-4 py-3 text-right">
-                  <span className="text-spotify-secondary text-sm">{formatTime(song.duration)}</span>
+                  <span className="text-spotify-secondary text-sm">{formatTime(song.duration ?? 0)}</span>
                 </td>
                 {showAction && (
                 <td className="px-4 py-3">

@@ -5,14 +5,20 @@ import { PlaylistSearchSection } from "../../components/playlist/searchSection";
 import { usePlaylistDetails, useSearchSongs } from "@/core/hooks/playList/usePlayList";
 import { SongTable } from "@/core/components/song/SongTable";
 
-import { usePlayer } from "@/core/context/AudioProvider"; 
+import { usePlayer } from "@/core/context/usePlayer";
 import { useSongActions } from "@/core/hooks/song/useSongActions";
 import { SpinnerCustom } from "@/components/ui/spinner";
 
 export default function PlaylistDetail() {
-  const { playlistId } = useParams<{ playlistId: string }>();
+  const { playlistId = "" } = useParams<{ playlistId: string }>();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+
+  const { startPlayback, isPlaying, playPause, currentSong,currentContextId } = usePlayer();
+
+  const { data: playlist, isLoading, isError, error } = usePlaylistDetails(playlistId);
+  const { data: searchSongs, isFetching } = useSearchSongs(searchQuery);
+  const { handleAddToPlaylist, handleRemoveFromPlaylist } = useSongActions("playlist", { playlistId });
 
   if (!playlistId)
     return (
@@ -20,12 +26,6 @@ export default function PlaylistDetail() {
         <p>Invalid playlist</p>
       </div>
     );
-
-  const { startPlayback, isPlaying, playPause, currentSong,currentContextId } = usePlayer();
-
-  const { data: playlist, isLoading, isError, error } = usePlaylistDetails(playlistId);
-  const { data: searchSongs, isFetching } = useSearchSongs(searchQuery);
-  const { handleAddToPlaylist, handleRemoveFromPlaylist } = useSongActions("playlist", { playlistId });
 
   if (isLoading) return <SpinnerCustom />;
 
@@ -39,14 +39,14 @@ export default function PlaylistDetail() {
   const songs = playlist.songs;
 
   // Is the current player session playing THIS playlist?
-  const isThisPlaylistActive = currentContextId === playlistId!;
+  const isThisPlaylistActive = currentContextId === playlistId;
   const isPlayingActual = isThisPlaylistActive && isPlaying;
 
   const handlePlayPause = () => {
     if (isThisPlaylistActive) {
       playPause();
     } else if (songs.length > 0) {
-      startPlayback([...songs],playlistId!, 0);
+      startPlayback([...songs],playlistId, 0);
     }
   };
 

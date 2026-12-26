@@ -80,9 +80,7 @@ axiosInstance.interceptors.response.use(
      const errorMessage = error.response?.data?.message || "An unexpected error occurred";
     
     // new Error object with the backend message
-    const flattenedError = new Error(errorMessage);
-    
-    (flattenedError as any).status = statusCode;
+    const flattenedError = Object.assign(new Error(errorMessage), { status: statusCode });
 
     return Promise.reject(flattenedError);
 

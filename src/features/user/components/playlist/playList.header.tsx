@@ -27,8 +27,8 @@ export const PlaylistHeader = ({ playListData, onAddSongClick, isPlaying, handle
   
   return (
     <>
-      <div className="flex flex-col md:flex-row gap-6 mb-8 items-start bg-linear-to-b from-spotify-red to-bg-black p-8">
-        <div className="w-56 h-56 rounded-lg shadow-2xl overflow-hidden flex items-center justify-center">
+      <div className="flex flex-col @xl:flex-row gap-6 mb-8 items-center bg-linear-to-b from-spotify-red to-bg-black p-4 @lg:p-8">
+        <div className="size-44 shrink-0 @xl:size-56 rounded-lg shadow-2xl overflow-hidden flex items-center justify-center">
         {playListData.coverImageUrl ? (
           <img
             src={playListData.coverImageUrl}
@@ -42,16 +42,16 @@ export const PlaylistHeader = ({ playListData, onAddSongClick, isPlaying, handle
           </div>
         )}
       </div>
-        <div className="flex flex-col justify-end gap-6 cursor-pointer">
+        <div className="min-w-0 max-w-full flex flex-col justify-end gap-6 cursor-pointer">
           <div>
             <p className="text-sm font-medium text-white uppercase tracking-wider mb-2">
               Playlist
             </p>
-            <h1 className="text-7xl font-bold text-white mb-6 leading-tight">
+            <h1 className="text-3xl @lg:text-5xl @4xl:text-7xl wrap-anywhere font-bold text-white mb-6 leading-tight">
               {playListData.name}
             </h1>
             <p className="text-spotify-secondary mb-4">{playListData.description}</p>
-            <div className="flex items-center gap-2 text-sm">
+            <div className="flex flex-wrap items-center gap-2 text-sm">
               <span className="text-white font-medium">{"owner"}</span>
               <span className="text-spotify-secondary">•</span>
               <span className="text-spotify-secondary">{totalTracks} songs</span>
@@ -62,7 +62,7 @@ export const PlaylistHeader = ({ playListData, onAddSongClick, isPlaying, handle
         </div>
       </div>
 
-      <div className="flex items-center gap-4 mb-6 p-8">
+      <div className="flex items-center gap-4 flex-wrap mb-6 p-4 @lg:p-8">
         <RoomGuard>
         <button onClick={handlePlayPause}
           className="w-14 h-14 rounded-full bg-primary hover:bg-primary/90 hover:scale-105 transition-all flex items-center justify-center shadow-lg"

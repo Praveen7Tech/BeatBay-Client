@@ -35,13 +35,13 @@ export const SongHeader = ({
   const isRoomActive = room.isActive;
 
   return (
-    <div className="flex flex-col lg:flex-row gap-8 items-start bg-linear-to-b from-spotify-red to-bg-black p-8">
+    <div className="flex flex-col @xl:flex-row gap-8 items-center bg-linear-to-b from-spotify-red to-bg-black p-4 @lg:p-8">
       {/* Song Cover */}
       <div className="shrink-0">
         <img
           src={coverImageUrl}
           alt={title}
-          className="w-64 h-64 rounded-lg shadow-2xl object-cover"
+          className="size-52 @xl:size-64 rounded-lg shadow-2xl object-cover"
         />
 
         {/* Action Buttons */}
@@ -81,9 +81,7 @@ export const SongHeader = ({
           </button>
 
           <div
-            className={`w-14 h-14 rounded-full transition-all flex items-center justify-center ${
-              false ? "border-none" : "border-2 border-[#535353] hover:border-white"
-            }`}
+            className="w-14 h-14 rounded-full transition-all flex items-center justify-center border-2 border-[#535353] hover:border-white"
           >
             {showAction && (
               <SongActionsMenu
@@ -97,7 +95,7 @@ export const SongHeader = ({
       </div>
 
       {/* Song Info */}
-      <div className="flex-1 pt-20">
+      <div className="min-w-0 flex-1 @xl:pt-12">
         <div className="flex items-center gap-2 mb-3">
           <div className="w-5 h-5 rounded-sm bg-[#282828] flex items-center justify-center">
             <svg width="12" height="12" viewBox="0 0 16 16" fill="white">
@@ -109,11 +107,11 @@ export const SongHeader = ({
           </span>
         </div>
 
-        <h1 className="text-7xl font-bold mb-6 text-white leading-tight">
+        <h1 className="text-3xl @lg:text-5xl @4xl:text-7xl wrap-anywhere font-bold mb-6 text-white leading-tight">
           {title}
         </h1>
 
-        <div className="flex items-center gap-2 text-sm mb-6">
+        <div className="flex flex-wrap items-center gap-2 text-sm mb-6">
           <span className="text-white">{streams} streams</span>
           <span className="text-spotify-secondary">•</span>
           <span className="text-spotify-secondary">{formatTime(duration)}</span>

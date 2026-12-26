@@ -34,7 +34,7 @@ export function NoPremium({paymentHistory}: Props){
               Enjoy ad-free listening, offline downloads, and exclusive features.
             </p>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div className="grid grid-cols-1 @md:grid-cols-2 @3xl:grid-cols-4 gap-4 mb-8">
               {["Ad-free", "Offline", "HD Audio", "Exclusive"].map((feature) => (
                 <div key={feature} className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20">
                   <Check className="w-4 h-4 text-primary" />
@@ -45,7 +45,7 @@ export function NoPremium({paymentHistory}: Props){
 
             <Button 
               onClick={() => navigate("/subscription")}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground px-8 py-6 text-lg font-semibold rounded-full"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground px-4 @lg:px-8 py-6 text-base @lg:text-lg font-semibold rounded-full"
             >
               <Crown className="w-5 h-5 mr-2" />
               Get Premium Now
